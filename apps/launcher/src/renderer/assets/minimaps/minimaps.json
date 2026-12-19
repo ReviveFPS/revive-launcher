@@ -1,0 +1,201 @@
+{
+  "_formula": "fx = (x - posX) / (scale * 1024); fy = (posY - y) / (scale * 1024 * height / width); fx, fy are 0..1 fractions of the PNG's width and height from its top-left (x, y = world coords)",
+  "mp_angel_city": {
+    "posX": -6516,
+    "posY": 6633,
+    "scale": 11.353,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_black_water_canal": {
+    "posX": -5416,
+    "posY": 6437,
+    "scale": 12,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_coliseum": {
+    "posX": -1510,
+    "posY": 1561,
+    "scale": 3,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1028,
+    "sourceHeight": 1028
+  },
+  "mp_coliseum_column": {
+    "posX": -1510,
+    "posY": 1561,
+    "scale": 3,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1028,
+    "sourceHeight": 1028
+  },
+  "mp_colony02": {
+    "posX": -9504,
+    "posY": 8961,
+    "scale": 13,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_complex3": {
+    "posX": -10855,
+    "posY": 3451,
+    "scale": 12,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_crashsite3": {
+    "posX": -10668,
+    "posY": 4576,
+    "scale": 12,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_drydock": {
+    "posX": -5659,
+    "posY": 5749,
+    "scale": 10.5,
+    "width": 512,
+    "height": 512,
+    "sourceWidth": 512,
+    "sourceHeight": 512
+  },
+  "mp_eden": {
+    "posX": -4705,
+    "posY": 6163,
+    "scale": 11,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_forwardbase_kodai": {
+    "posX": -5272,
+    "posY": 5671,
+    "scale": 10,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_glitch": {
+    "posX": -8386,
+    "posY": 8336,
+    "scale": 16,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_grave": {
+    "posX": -2690,
+    "posY": 3866,
+    "scale": 14,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_homestead": {
+    "posX": -4839,
+    "posY": 5871,
+    "scale": 13,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_lf_deck": {
+    "posX": -2344,
+    "posY": 2780,
+    "scale": 5,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_lf_meadow": {
+    "posX": -3150,
+    "posY": 2699,
+    "scale": 6.4,
+    "width": 1024,
+    "height": 804,
+    "sourceWidth": 1024,
+    "sourceHeight": 804
+  },
+  "mp_lf_stacks": {
+    "posX": -2953,
+    "posY": 2699,
+    "scale": 6.3,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_lf_township": {
+    "posX": -2317,
+    "posY": 2766,
+    "scale": 5,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_lf_traffic": {
+    "posX": -2216,
+    "posY": 2788,
+    "scale": 5,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_lf_uma": {
+    "posX": -2216,
+    "posY": 2788,
+    "scale": 5,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_relic02": {
+    "posX": -7428,
+    "posY": 2375,
+    "scale": 15,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_thaw": {
+    "posX": -5046,
+    "posY": 5515,
+    "scale": 11.188,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  },
+  "mp_wargames": {
+    "posX": -5923,
+    "posY": 5105,
+    "scale": 9.5,
+    "width": 1024,
+    "height": 1024,
+    "sourceWidth": 1024,
+    "sourceHeight": 1024
+  }
+}

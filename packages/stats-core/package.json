@@ -1,0 +1,18 @@
+{
+  "name": "@revive/stats-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One match model and every counting rule for Revive's stats, shared by the launcher and (later) the stats worker",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": ">=4.0.0 <6"
+  }
+}

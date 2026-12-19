@@ -1,0 +1,3078 @@
+/* Launcher layout. Theme tokens come from @revive/ui. */
+
+body {
+  background: var(--rv-bg);
+  overflow: hidden;
+  user-select: none;
+}
+
+code {
+  font-family: var(--rv-font-mono);
+  font-size: 0.92em;
+  padding: 0.05em 0.35em;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  user-select: text;
+}
+
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: 40px auto 1fr;
+  grid-template-areas:
+    'titlebar titlebar'
+    'rail banner'
+    'rail content';
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(24, 37, 43, 0.9), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, #070c15 100%);
+}
+
+/* Faint scanline texture, as on the player site. */
+.shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: soft-light;
+}
+
+.ambient {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.ambient--one {
+  width: 340px;
+  height: 340px;
+  left: 120px;
+  bottom: -120px;
+  background: rgba(var(--rv-accent-rgb), 0.16);
+}
+
+.ambient--two {
+  width: 300px;
+  height: 300px;
+  right: -60px;
+  top: 30%;
+  background: rgba(208, 188, 129, 0.08);
+}
+
+/* The window's own title bar is hidden; this strip drags the window and leaves room for the system buttons. */
+.titlebar {
+  grid-area: titlebar;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  -webkit-app-region: drag;
+  z-index: 1;
+}
+
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 0 18px 26px;
+  z-index: 1;
+}
+
+.rail ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+/* Big uppercase words, like the game's own menus. */
+.rail__item {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 4px 0 4px 16px;
+  font-family: var(--rv-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: rgba(226, 236, 238, 0.42);
+  cursor: pointer;
+  transition: color 160ms var(--rv-ease);
+}
+
+.rail__item:hover {
+  color: var(--rv-text);
+}
+
+.rail__item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--rv-accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 160ms var(--rv-ease),
+    transform 160ms var(--rv-ease);
+}
+
+.rail__item--active {
+  color: var(--rv-text);
+}
+
+.rail__item--active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.rail__footer {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--rv-faint);
+  padding-left: 16px;
+}
+
+.rail__player {
+  color: var(--rv-text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 12px;
+  user-select: text;
+}
+
+/* No EA account linked yet: a nudge in the player's corner, leading to Play (pressing Play links it). */
+.rail__unlinked {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  border: 0;
+  background: none;
+  padding: 0 12px 0 0;
+  font: inherit;
+  text-align: left;
+  color: var(--rv-muted);
+  cursor: pointer;
+}
+
+.rail__unlinked-title {
+  color: var(--rv-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rail__unlinked:hover .rail__unlinked-title {
+  color: var(--rv-accent-strong);
+  text-decoration: underline;
+}
+
+.rail__offline {
+  color: var(--rv-muted);
+}
+
+/* Before sign-in: no rail, the sign-in card centered. */
+.shell--signin {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'titlebar'
+    'banner'
+    'content';
+}
+
+.signin {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.signin__panel {
+  width: min(440px, 100%);
+}
+
+.signin__title {
+  margin: 0 0 12px;
+  font-family: var(--rv-font-display);
+  font-size: 34px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.signin__form {
+  display: grid;
+  gap: 16px;
+}
+
+.signin__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.link:disabled {
+  color: var(--rv-faint);
+  cursor: default;
+  text-decoration: none;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+}
+
+.field__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: var(--rv-radius-sm);
+  border: 1px solid var(--rv-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--rv-text);
+  font: inherit;
+  font-size: 16px;
+  user-select: text;
+  outline: none;
+  transition: border-color 160ms var(--rv-ease);
+}
+
+.field__input:focus {
+  border-color: rgba(var(--rv-accent-rgb), 0.7);
+}
+
+.field__input--code {
+  font-family: var(--rv-font-mono);
+  font-size: 28px;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+/* Banners on every screen: a downloaded update waiting for a restart, a party invitation. */
+.banners {
+  grid-area: banner;
+  display: grid;
+  gap: 8px;
+  margin: 16px 40px 0 24px;
+  z-index: 1;
+}
+
+.banners:empty {
+  display: none;
+}
+
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--rv-radius-sm);
+  border: 1px solid rgba(var(--rv-accent-rgb), 0.45);
+  background: rgba(var(--rv-accent-rgb), 0.1);
+  font-weight: 600;
+  z-index: 1;
+}
+
+.content {
+  grid-area: content;
+  overflow: auto;
+  padding: 24px 40px 32px 24px;
+  z-index: 1;
+}
+
+.loading {
+  color: var(--rv-muted);
+}
+
+.muted {
+  color: var(--rv-muted);
+  margin: 0;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--rv-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--rv-radius-sm);
+  border: 1px solid var(--rv-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--rv-muted);
+  user-select: text;
+}
+
+.notice--error {
+  border-color: rgba(255, 107, 91, 0.35);
+  background: rgba(255, 107, 91, 0.08);
+  color: #ffc9c2;
+}
+
+/* Play */
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 100%;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  padding-top: 18px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rv-gold);
+}
+
+.hero__heading {
+  font-size: 46px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.hero__body {
+  margin: 0;
+  font-size: 15px;
+  color: var(--rv-muted);
+  max-width: 560px;
+}
+
+.hero__action {
+  margin-top: 10px;
+  min-height: 64px;
+}
+
+.play-button {
+  min-width: 280px;
+}
+
+/* Revive servers | EA servers, above Play. Each mode sets the --switch-* colors below. No hover effect on purpose. */
+.mode-switch {
+  display: inline-flex;
+  margin-bottom: 14px;
+  padding: 5px;
+  border: 1px solid var(--switch-border);
+  border-radius: var(--rv-radius-sm);
+  background: var(--switch-track);
+  transition:
+    background 140ms var(--rv-ease),
+    border-color 140ms var(--rv-ease);
+}
+
+.mode-switch__option {
+  flex: 1;
+  border: 0;
+  border-radius: calc(var(--rv-radius-sm) - 2px);
+  padding: 5px 16px;
+  background: none;
+  color: var(--switch-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 140ms var(--rv-ease),
+    color 140ms var(--rv-ease);
+}
+
+.mode-switch__option--on {
+  background: var(--switch-on);
+  color: var(--switch-on-text);
+}
+
+.mode-switch__option:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Revive servers: a green used only by this switch, on a muted green track. */
+.mode-switch--revive {
+  --switch-on: rgba(10, 213, 115, 0.91);
+  --switch-on-text: #000;
+  --switch-border: rgba(0, 255, 132, 0.3);
+  --switch-track: rgba(0, 255, 132, 0.08);
+  --switch-text: rgba(204, 255, 228, 0.6);
+}
+
+/* EA servers: EA's own blue (the EA app's buttons), on a muted blue track. */
+.mode-switch--ea {
+  --switch-on: #276afc;
+  --switch-on-text: #fff;
+  --switch-border: rgba(39, 106, 252, 0.45);
+  --switch-track: rgba(39, 106, 252, 0.14);
+  --switch-text: rgba(214, 226, 255, 0.7);
+}
+
+/* With the switch shown, the action area shrinks to the wider of the switch and Play, and both stretch to fill it.
+   The player count under Play does the same, so it centers under Play. */
+.hero__action:has(.mode-switch),
+.hero__action:has(.player-count) {
+  display: grid;
+  align-self: flex-start;
+}
+
+/* "12 playing on Revive" under Play, in the switch's color for the mode. A dimmed dash while the number is unknown. */
+.player-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+  transition: opacity 200ms var(--rv-ease);
+}
+
+.player-count--unknown {
+  opacity: 0.5;
+}
+
+.player-count--unknown .player-count__dot {
+  box-shadow: none;
+}
+
+.player-count__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--count-dot);
+  box-shadow: 0 0 8px var(--count-dot);
+}
+
+.player-count__number {
+  color: var(--rv-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-count--revive {
+  --count-dot: rgba(10, 213, 115, 0.91);
+}
+
+.player-count--ea {
+  --count-dot: #276afc;
+}
+
+.facts {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fact__value {
+  font-weight: 600;
+}
+
+.fact__detail {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--rv-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facts .link {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+/* Logs */
+.logs {
+  height: 100%;
+}
+
+.logs__panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.logs__file {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--rv-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log {
+  flex: 1;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: var(--rv-radius-sm);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--rv-border);
+  font-family: var(--rv-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(226, 236, 238, 0.82);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.log__line--error {
+  color: #ff9a8e;
+}
+
+.log__line--warn {
+  color: var(--rv-gold);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rv-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toggle input {
+  accent-color: var(--rv-accent);
+}
+
+/* Settings */
+.settings {
+  display: grid;
+  gap: 16px;
+  max-width: 820px;
+}
+
+.installs {
+  max-width: 760px;
+  margin: 0 0 4px;
+  display: grid;
+  gap: 8px;
+}
+
+.install {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 110px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--rv-radius-sm);
+  border: 1px solid var(--rv-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--rv-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.install:hover {
+  border-color: var(--rv-border-strong);
+}
+
+.install--selected {
+  border-color: rgba(var(--rv-accent-rgb), 0.55);
+  background: rgba(var(--rv-accent-rgb), 0.07);
+}
+
+.install__radio {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--rv-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.install__radio::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rv-accent);
+  transform: scale(0);
+  transition: transform 120ms var(--rv-ease);
+}
+
+.install__radio:checked {
+  border-color: var(--rv-accent);
+}
+
+.install__radio:checked::before {
+  transform: scale(1);
+}
+
+.install__radio:focus-visible {
+  outline: 2px solid rgba(var(--rv-accent-rgb), 0.8);
+  outline-offset: 2px;
+}
+
+.install__source {
+  font-weight: 600;
+}
+
+.install__dir {
+  color: var(--rv-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pairs {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.pairs dt {
+  color: var(--rv-faint);
+}
+
+.pairs dd {
+  margin: 0;
+  user-select: text;
+}
+
+.disclaimer {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+@media (max-width: 1000px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Friends and parties. */
+.rail__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 10px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--rv-accent);
+  color: #0a0f18;
+  font-family: var(--rv-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.invite-banner {
+  border-color: rgba(151, 197, 167, 0.5);
+  background: rgba(151, 197, 167, 0.1);
+}
+
+.invite-banner__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The Party page: a size smaller than the rest, compact rows. */
+.party-screen {
+  display: grid;
+  gap: 14px;
+  font-size: 13px;
+}
+
+/* The party gets the room; the friends list is a narrower column you pick from. */
+.party-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 28px;
+  align-items: start;
+}
+
+.party-grid__column {
+  display: grid;
+  gap: 16px;
+}
+
+.party-screen .rv-panel__title {
+  font-size: 12px;
+}
+
+.reconnecting {
+  margin: 0;
+  font-size: 12px;
+  color: var(--rv-gold);
+}
+
+/*
+ * The party is a raised pane of glass, tinted like the background: a light top edge, a deep shadow under it.
+ * The friends list beside it is flat, so the two never read as the same thing.
+ */
+.party-screen .party {
+  container-type: inline-size;
+  border-color: rgba(175, 233, 220, 0.2);
+  background: linear-gradient(180deg, rgba(150, 215, 225, 0.11) 0%, rgba(110, 180, 200, 0.05) 100%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 28px 70px rgba(0, 0, 0, 0.5);
+}
+
+.party-screen .party .rv-panel__title {
+  font-family: var(--rv-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--rv-text);
+}
+
+/* Like the stock lobby's panel header: PARTY | #<leader>. */
+.party__room {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--rv-gold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.party__size {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(var(--rv-accent-rgb), 0.16);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #ffb066;
+}
+
+.party__solo {
+  font-size: 12px;
+  color: var(--rv-muted);
+}
+
+/* Seats: one per place in the party, three across (two-by-three, compact, in a narrow card). */
+.seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.seat-slot {
+  display: grid;
+}
+
+.seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 14px 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--rv-radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.seat__text {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.35;
+}
+
+.seat__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  user-select: text;
+}
+
+/* Your own name in orange, as in the game's party panel. */
+.seat__name--me {
+  color: var(--rv-accent);
+}
+
+.seat__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--rv-muted);
+}
+
+.seat__tag {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rv-gold);
+}
+
+.seat__actions {
+  display: flex;
+  align-items: center;
+}
+
+/* The leader's actions for a member (and Withdraw on an invitation) show on hover or keyboard focus. */
+.seat__menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  opacity: 0;
+  transition: opacity 120ms var(--rv-ease);
+}
+
+.seat:hover .seat__menu,
+.seat:focus-within .seat__menu,
+.seat__menu:has(.menu--open) {
+  opacity: 1;
+}
+
+.seat--invited {
+  border-style: dashed;
+  border-color: rgba(216, 197, 141, 0.55);
+  background: rgba(216, 197, 141, 0.05);
+}
+
+.seat--invited .seat__sub {
+  color: var(--rv-gold);
+}
+
+.seat--invited .avatar--pending {
+  border-color: rgba(216, 197, 141, 0.7);
+  color: var(--rv-gold);
+}
+
+.seat--open {
+  width: 100%;
+  border-style: dashed;
+  border-color: rgba(226, 236, 238, 0.2);
+  background: transparent;
+  color: var(--rv-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--rv-ease),
+    color 140ms var(--rv-ease);
+}
+
+.seat--open .seat__name {
+  font-size: 13px;
+}
+
+.seat--open:hover {
+  border-color: rgba(var(--rv-accent-rgb), 0.55);
+  color: var(--rv-text);
+}
+
+.seat__plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px dashed rgba(226, 236, 238, 0.32);
+  border-radius: 50%;
+}
+
+@container (max-width: 480px) {
+  .seats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .seat {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .seat .avatar--lg {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+
+  .seat__plus {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  .seat__tag {
+    top: 5px;
+    left: auto;
+    right: 10px;
+  }
+
+  /* Add friend goes under the name: beside it, the name would not fit. */
+  .seat:has(.seat__actions) {
+    flex-wrap: wrap;
+  }
+
+  .seat__actions {
+    flex-basis: 100%;
+    padding-left: 50px;
+  }
+}
+
+.party .chat__box {
+  border-color: rgba(175, 233, 220, 0.18);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.party__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.party__hint {
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+/* The party's search, above the members: the game's "Searching" line, in gold. */
+.queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 184, 0, 0.25);
+  background: rgba(255, 184, 0, 0.06);
+  font-size: 13px;
+  color: var(--rv-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.queue--ended {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--rv-faint);
+}
+
+.queue .inline-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Party chat: the stock lobby's chat in spirit (time, name, line), under the members. */
+.chat {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat__empty {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.chat__lines {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.chat__line {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat__time {
+  flex: none;
+  color: var(--rv-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat__name {
+  flex: none;
+  color: #8fd3e8;
+  font-weight: 600;
+}
+
+.chat__name--me {
+  color: rgba(var(--rv-accent-rgb), 1);
+}
+
+.chat__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--rv-text);
+}
+
+.chat__box {
+  display: flex;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 140ms var(--rv-ease);
+}
+
+.chat__box:focus-within {
+  border-color: rgba(var(--rv-accent-rgb), 0.7);
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--rv-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.chat__input::placeholder {
+  color: var(--rv-faint);
+}
+
+/* Invitations sit above the party, as cards that ask for an answer. */
+.invitations {
+  padding: 6px 8px;
+  border: 1px solid rgba(var(--rv-accent-rgb), 0.35);
+  border-radius: var(--rv-radius-md);
+  background: rgba(var(--rv-accent-rgb), 0.07);
+}
+
+/* Lists of players. */
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: var(--rv-radius-sm);
+}
+
+.person:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.person__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.3;
+}
+
+.person__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.person__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+/* Your own name in orange, as in the game's party panel. */
+.person__name--me {
+  color: var(--rv-accent);
+}
+
+.person__tag {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rv-gold);
+}
+
+.person__sub {
+  font-size: 12px;
+  color: var(--rv-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.person__state {
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+/* Rarely used actions appear on hover or keyboard focus. */
+.person__quiet {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  opacity: 0;
+  transition: opacity 120ms var(--rv-ease);
+}
+
+.person:hover .person__quiet,
+.person:focus-within .person__quiet,
+.person__quiet:has(.menu--open) {
+  opacity: 1;
+}
+
+/* A friend's "more" menu: lasting actions live here, away from the everyday row buttons. */
+.menu {
+  position: relative;
+}
+
+.menu__button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rv-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu__button:hover,
+.menu--open .menu__button {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--rv-text);
+}
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-sm);
+  background: var(--rv-bg-raised);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.menu__item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--rv-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.menu__item--danger {
+  color: var(--rv-danger);
+}
+
+/* A centered confirmation for actions that last. */
+.confirm {
+  width: min(400px, calc(100vw - 32px));
+  padding: 22px 24px 18px;
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-md);
+  background: var(--rv-panel-strong);
+  color: var(--rv-text);
+  box-shadow: var(--rv-shadow);
+}
+
+.confirm::backdrop {
+  background: rgba(2, 5, 10, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.confirm__title {
+  margin: 0 0 8px;
+  font-family: var(--rv-font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.confirm__body {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--rv-muted);
+}
+
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(243, 247, 248, 0.9);
+}
+
+.avatar--pending {
+  border: 1px dashed rgba(226, 236, 238, 0.3);
+  color: var(--rv-faint);
+}
+
+.avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+}
+
+.avatar--lg .avatar__presence {
+  width: 14px;
+  height: 14px;
+  border-width: 3px;
+}
+
+/* The presence dot's ring matches what it sits on. */
+.seat .avatar__presence {
+  border-color: #1f2a31;
+}
+
+.friends .avatar__presence {
+  border-color: #080e17;
+}
+
+.avatar__presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #0b1322;
+  background: var(--rv-faint);
+}
+
+.avatar__presence--online {
+  background: var(--rv-green);
+}
+
+.avatar__presence--in_game,
+.avatar__presence--on_server {
+  background: var(--rv-accent);
+}
+
+.avatar__presence--offline {
+  background: #4a5361;
+}
+
+.section {
+  margin-top: 14px;
+}
+
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+}
+
+.section__count {
+  font-variant-numeric: tabular-nums;
+  color: rgba(226, 236, 238, 0.32);
+}
+
+.empty {
+  display: grid;
+  gap: 2px;
+  padding: 18px 0 8px;
+  text-align: center;
+}
+
+.empty__title {
+  font-weight: 600;
+  color: var(--rv-muted);
+}
+
+.empty__body {
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.inline-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #ffb4aa;
+}
+
+/* Friends: a flat list behind a divider, not a card, so it never passes for the party. */
+.party-screen .friends {
+  padding: 6px 0 0 24px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+.party-screen .friends .rv-panel__header {
+  margin-bottom: 12px;
+}
+
+.friends__count {
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.friends .person {
+  min-height: 40px;
+}
+
+.friends__seated {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+/* Invite: orange like the party it sends friends to, with an arrow pointing there. */
+.rv-button.invite-button {
+  border-color: rgba(var(--rv-accent-rgb), 0.38);
+  background: rgba(var(--rv-accent-rgb), 0.08);
+  color: #ffb066;
+}
+
+.rv-button.invite-button:hover:not(:disabled) {
+  border-color: rgba(var(--rv-accent-rgb), 0.6);
+  background: rgba(var(--rv-accent-rgb), 0.16);
+  color: #ffc58f;
+}
+
+.invite-button__arrow {
+  flex: none;
+  margin-right: -2px;
+}
+
+/* Search: one box; results open right under it. */
+.search__box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    border-color 140ms var(--rv-ease),
+    box-shadow 240ms var(--rv-ease);
+}
+
+.search__box:focus-within {
+  border-color: rgba(var(--rv-accent-rgb), 0.7);
+}
+
+/* After a click on an open seat: where the seats fill from. */
+.search__box--flash {
+  border-color: rgba(var(--rv-accent-rgb), 0.85);
+  box-shadow: 0 0 0 4px rgba(var(--rv-accent-rgb), 0.2);
+}
+
+.search__icon {
+  flex: none;
+  color: var(--rv-faint);
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--rv-text);
+  font: inherit;
+}
+
+.search__input::placeholder {
+  color: var(--rv-faint);
+}
+
+.search__clear {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--rv-faint);
+  cursor: pointer;
+}
+
+.search__clear:hover {
+  color: var(--rv-text);
+}
+
+.search__results {
+  margin-top: 6px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--rv-radius-sm);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.search__status {
+  display: block;
+  padding: 10px 0;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.search__results .empty {
+  padding: 12px 0;
+}
+
+/* Narrow windows stack the friends under the party: the divider moves on top, the invite arrow points up. */
+@media (max-width: 1000px) {
+  .party-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .party-screen .friends {
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .invite-button__arrow {
+    transform: rotate(90deg);
+  }
+}
+
+/* Stats page. Its colors are set once here, so they are easy to change. */
+.stats {
+  --st-win: #9ccc65;
+  --st-loss: #f26b3a;
+  --st-draw: #8d99a6;
+  --st-us: #5ab0ff;
+  --st-them: #f26b3a;
+  --st-pilot: #5ab0ff;
+  --st-titan: #e0a030;
+  --st-callout: #ffb054;
+  /* The Play page's server switch colors: each game is marked by where it was played. */
+  --st-ea: #276afc;
+  --st-revive: rgba(10, 213, 115, 0.91);
+  --st-line: rgba(175, 233, 220, 0.14);
+  --st-line-soft: rgba(175, 233, 220, 0.08);
+  --st-chip: #111c2e;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.st-result--win {
+  color: var(--st-win);
+}
+
+.st-result--loss {
+  color: var(--st-loss);
+}
+
+.st-result--draw,
+.st-result--incomplete {
+  color: var(--st-draw);
+}
+
+.st-side--us {
+  color: var(--st-us);
+}
+
+.st-side--them {
+  color: var(--st-them);
+}
+
+.st-source--ea {
+  --st-source: var(--st-ea);
+}
+
+.st-source--revive {
+  --st-source: var(--st-revive);
+}
+
+.st-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-tab {
+  border: 0;
+  background: none;
+  padding: 10px 14px;
+  color: var(--rv-muted);
+  cursor: pointer;
+}
+
+.st-tab:hover {
+  color: var(--rv-text);
+}
+
+.st-tab--on {
+  color: var(--rv-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--rv-accent);
+}
+
+.st-panel {
+  padding: 16px 18px;
+  border: 1px solid var(--st-line);
+  border-radius: var(--rv-radius-md);
+  background: var(--rv-panel);
+}
+
+.st-panel__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.st-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.stats > .st-note,
+.st-note--after {
+  margin: 8px 0 0;
+}
+
+.st-label {
+  display: block;
+  font-family: var(--rv-font-display);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+}
+
+/* Older and Newer, with the games around this one between them. */
+.st-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Older and Newer: slanted glass like the game tiles, lit at the edge. */
+.st-nav__step {
+  --st-glow: rgba(175, 233, 220, 0.55);
+  flex: none;
+  min-width: 132px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid rgba(175, 233, 220, 0.32);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 50%), rgba(12, 22, 34, 0.85);
+  box-shadow:
+    inset 0 0 12px rgba(175, 233, 220, 0.08),
+    0 0 14px rgba(175, 233, 220, 0.1);
+  color: var(--rv-text);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transform: skewX(-12deg);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+/* Straight to the newest game: a small step beside Newer. */
+.st-nav__step--jump {
+  min-width: 0;
+  width: 44px;
+  /* Sits close to Newer: 4 px apart instead of the nav's 14 px gap. */
+  margin-left: -10px;
+  padding: 0;
+  font-size: 1.15em;
+}
+
+/* Narrow windows: smaller steps, so at least seven games fit between them (MatchTab STRIP_MIN). */
+@media (max-width: 1180px) {
+  .st-nav {
+    gap: 8px;
+  }
+
+  .st-nav__step {
+    min-width: 84px;
+    padding: 0 12px;
+  }
+
+  .st-nav__step--jump {
+    min-width: 0;
+    width: 36px;
+    margin-left: -4px;
+    padding: 0;
+  }
+}
+
+.st-nav__label {
+  display: inline-block;
+  transform: skewX(12deg);
+  text-shadow: 0 0 8px rgba(175, 233, 220, 0.35);
+}
+
+.st-nav__step:hover:not(:disabled) {
+  border-color: var(--st-glow);
+  box-shadow:
+    inset 0 0 14px rgba(175, 233, 220, 0.16),
+    0 0 20px rgba(175, 233, 220, 0.25);
+}
+
+.st-nav__step:active:not(:disabled) {
+  transform: skewX(-12deg) translateY(1px);
+}
+
+.st-nav__step:focus-visible {
+  outline: 2px solid var(--rv-text);
+  outline-offset: 3px;
+}
+
+.st-nav__step:disabled {
+  opacity: 0.3;
+  box-shadow: none;
+  cursor: default;
+}
+
+.st-nav__step:disabled .st-nav__label {
+  text-shadow: none;
+}
+
+.st-nav__middle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The game strip: slanted glass tiles on a lit rail. The tile's tint and glow say win or loss, the lit bar under it
+   says where it was played (EA blue, Revive green). The open game stands taller, filled and glowing. */
+.st-strip {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  /* Room for the open game's glow: the fade below clips anything outside the box. */
+  margin: -30px 0 -6px;
+  padding: 44px 40px 18px;
+  /* Games fade out toward both ends, as if the strip runs on past them. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* The rail the tiles stand on. */
+.st-strip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(175, 233, 220, 0.28) 20%,
+    rgba(175, 233, 220, 0.28) 80%,
+    transparent
+  );
+  box-shadow: 0 0 8px rgba(175, 233, 220, 0.25);
+  pointer-events: none;
+}
+
+/* The totals' record: rows of tiles inside the panel (no room made for an open game's glow, unlike the match strip). */
+.st-strip--wrap {
+  flex-wrap: wrap;
+  gap: 8px 5px;
+  margin: 0;
+  padding: 4px 2px 8px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.st-strip--wrap::before {
+  display: none;
+}
+
+/* Where a month starts: small, faint white text above the tiles, with a short tick at its left edge. It sits in the
+   strip's top padding, below the room the open game grows into. */
+.st-strip__month {
+  position: absolute;
+  top: 18px;
+  padding-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 12px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* One game. --st-res is its result's color. */
+.st-strip__mark {
+  --st-res: var(--st-draw);
+  transform-origin: 50% 100%;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--st-res) 60%, transparent);
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 45%),
+    color-mix(in srgb, var(--st-res) 24%, #08101c);
+  box-shadow:
+    inset 0 0 10px color-mix(in srgb, var(--st-res) 40%, transparent),
+    0 0 12px color-mix(in srgb, var(--st-res) 28%, transparent);
+  color: color-mix(in srgb, var(--st-res) 85%, #fff);
+  transform: skewX(-12deg);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.st-strip__mark--win {
+  --st-res: var(--st-win);
+}
+
+.st-strip__mark--loss {
+  --st-res: var(--st-loss);
+}
+
+/* Left before the end: grey and hollow, so it reads as no result. */
+.st-strip__mark--incomplete {
+  border-style: dashed;
+  background: #08101c;
+  box-shadow: none;
+}
+
+.st-strip__letter {
+  font-family: var(--rv-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: skewX(12deg);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--st-res) 70%, transparent);
+}
+
+/* Where it was played: a lit bar under the tile. */
+.st-strip__pip {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: -7px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--st-source);
+  box-shadow: 0 0 6px var(--st-source);
+}
+
+.st-strip__mark:hover {
+  transform: skewX(-12deg) translateY(-3px);
+  box-shadow:
+    inset 0 0 12px color-mix(in srgb, var(--st-res) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--st-res) 45%, transparent);
+}
+
+.st-strip__mark:focus-visible {
+  outline: 2px solid var(--rv-text);
+  outline-offset: 3px;
+}
+
+/* The open game. It grows by a transform, not its size, so the tiles beside it never move. */
+.st-strip__mark--on {
+  transform: skewX(-12deg) scale(1.28, 1.38);
+  z-index: 1;
+  border-color: color-mix(in srgb, var(--st-res) 80%, #fff);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%), var(--st-res);
+  color: #08101c;
+  box-shadow:
+    inset 0 0 8px rgba(255, 255, 255, 0.25),
+    0 0 18px color-mix(in srgb, var(--st-res) 70%, transparent),
+    0 0 42px color-mix(in srgb, var(--st-res) 35%, transparent);
+}
+
+.st-strip__mark--on .st-strip__letter {
+  text-shadow: none;
+}
+
+.st-strip__mark--on .st-strip__pip {
+  left: 0;
+  right: 0;
+  height: 4px;
+  box-shadow:
+    0 0 8px var(--st-source),
+    0 0 16px var(--st-source);
+}
+
+.st-strip__mark--on:hover {
+  transform: skewX(-12deg) scale(1.28, 1.38);
+}
+
+/* The totals' record: many small tiles, no letters. */
+.st-strip--wrap .st-strip__mark {
+  width: 14px;
+  height: 22px;
+}
+
+.st-strip--wrap .st-strip__pip {
+  bottom: -5px;
+  height: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-strip__mark,
+  .st-match--pending {
+    transition: none;
+  }
+
+  .st-strip__mark:hover {
+    transform: skewX(-12deg);
+  }
+}
+
+/* One game's page. While the next game loads it stays, dimmed only if the wait is long enough to notice. */
+.st-match {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: opacity 120ms ease;
+}
+
+.st-match--pending {
+  opacity: 0.5;
+  transition: opacity 180ms ease 120ms;
+}
+
+/* The first game's place while it loads. */
+.st-skeleton__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 4px 2px 0;
+}
+
+.st-skeleton__bone {
+  display: block;
+  border-radius: var(--rv-radius-sm);
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(175, 233, 220, 0.06) 50%, transparent 100%) 0 0 / 200% 100%
+      no-repeat,
+    rgba(175, 233, 220, 0.05);
+  animation: st-shimmer 1.4s ease-in-out infinite;
+}
+
+.st-skeleton__bone--title {
+  width: 220px;
+  height: 64px;
+}
+
+.st-skeleton__bone--score {
+  width: 180px;
+  height: 48px;
+}
+
+.st-skeleton__bone--tile {
+  height: 78px;
+}
+
+.st-skeleton__bone--board {
+  height: 360px;
+}
+
+@keyframes st-shimmer {
+  from {
+    background-position:
+      150% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-skeleton__bone {
+    animation: none;
+  }
+}
+
+.st-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.st-legend--left {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.st-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.st-swatch--win {
+  background: var(--st-win);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--st-win) 60%, transparent);
+}
+
+.st-swatch--loss {
+  background: var(--st-loss);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--st-loss) 60%, transparent);
+}
+
+.st-swatch--incomplete {
+  border: 1px dashed var(--st-draw);
+}
+
+.st-swatch--edge {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--st-source);
+  box-shadow: 0 0 6px var(--st-source);
+}
+
+.st-swatch--line {
+  width: 14px;
+  height: 3px;
+  border-radius: 0;
+}
+
+.st-swatch--dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.st-swatch--us,
+.st-swatch--pilot {
+  background: var(--st-us);
+}
+
+.st-swatch--them {
+  background: var(--st-them);
+}
+
+.st-swatch--titan {
+  background: var(--st-titan);
+}
+
+/* The game's header: the result in big letters, the scores beside it. */
+.st-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 4px 2px 0;
+}
+
+.st-header__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.st-header__source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.st-header__source .st-note {
+  margin: 0;
+}
+
+.st-tag {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--st-source);
+  color: #fff;
+  font-family: var(--rv-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.st-tag.st-source--revive {
+  color: #000;
+}
+
+.st-header__result {
+  font-size: 52px;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.st-header__sub {
+  font-family: var(--rv-font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rv-muted);
+}
+
+.st-header__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.st-header__score {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--rv-font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.st-header__team {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.st-header__colon {
+  font-size: 28px;
+  color: var(--rv-faint);
+}
+
+.st-header__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  font-size: 12px;
+  color: var(--rv-faint);
+}
+
+.st-focus {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border: 1px solid rgba(var(--rv-accent-rgb), 0.45);
+  border-radius: var(--rv-radius-sm);
+  background: rgba(var(--rv-accent-rgb), 0.1);
+}
+
+/* Scoreboard */
+.st-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.st-board__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.st-board__team {
+  font-family: var(--rv-font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.st-board__score {
+  font-family: var(--rv-font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.st-board__result {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.st-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-table th,
+.st-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--st-line-soft);
+  text-align: right;
+  font-weight: inherit;
+}
+
+.st-table thead th {
+  padding: 5px 2px;
+  border-bottom-color: var(--st-line);
+  font-family: var(--rv-font-display);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+  overflow: hidden;
+}
+
+.st-table .st-table__name {
+  width: 25%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-table thead .st-table__wide {
+  width: 10.5%;
+}
+
+.st-table--plain .st-table__name {
+  width: 46%;
+}
+
+.st-table tbody tr:last-child th,
+.st-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.st-table__row--focus {
+  background: rgba(var(--rv-accent-rgb), 0.13);
+  font-weight: 600;
+}
+
+.st-table__row--focus th {
+  box-shadow: inset 3px 0 0 var(--rv-accent);
+}
+
+.st-player {
+  max-width: 100%;
+  padding: 0 0 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.st-player:hover {
+  color: var(--rv-accent);
+}
+
+/* Left before the end. */
+.st-table__row--left {
+  color: var(--rv-faint);
+}
+
+/* Your own row while another player is in focus. */
+.st-table__row--you th {
+  box-shadow: inset 3px 0 0 rgba(226, 236, 238, 0.4);
+}
+
+/* Titan time: each team's titan-seconds either side of one split bar, like a time of possession. */
+.st-possession {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 140px;
+  align-items: center;
+  gap: 18px;
+}
+
+.st-possession__team {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-possession__team--them {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.st-possession__name {
+  font-family: var(--rv-font-display);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.st-possession__value {
+  font-family: var(--rv-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-possession__unit {
+  font-size: 11.5px;
+  color: var(--rv-faint);
+}
+
+.st-possession__track {
+  display: flex;
+  height: 22px;
+  border-radius: var(--rv-radius-sm);
+  background: var(--st-chip);
+  overflow: hidden;
+}
+
+.st-possession__fill {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #08101c;
+  white-space: nowrap;
+}
+
+.st-possession__fill--us {
+  padding-left: 8px;
+  background: var(--st-us);
+}
+
+/* The enemy's part takes what is left, with a dark seam where the two meet. */
+.st-possession__fill--them {
+  flex: 1;
+  justify-content: flex-end;
+  padding-right: 8px;
+  background: var(--st-them);
+}
+
+.st-possession__fill--us + .st-possession__fill--them {
+  border-left: 2px solid var(--rv-panel);
+}
+
+/* Tiles and callouts */
+.st-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.st-tile {
+  padding: 12px 14px;
+}
+
+.st-tile__value {
+  font-family: var(--rv-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.st-tile__aside {
+  font-size: 11.5px;
+  color: var(--rv-faint);
+}
+
+.st-callouts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.st-callouts--six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.st-callout {
+  padding: 10px 12px;
+  border-radius: var(--rv-radius-sm);
+  background: var(--st-chip);
+}
+
+.st-callout__big {
+  font-family: var(--rv-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--st-callout);
+}
+
+.st-callout__detail {
+  font-size: 11.5px;
+  color: var(--rv-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Charts: Recharts panes, drawn at the size shown (MatchFlow.tsx, TotalsTab.tsx). */
+.st-flow {
+  position: relative;
+  font-family: var(--rv-font-display);
+  user-select: none;
+}
+
+.st-flow .recharts-surface {
+  overflow: visible;
+}
+
+.st-flow__evac {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(226, 236, 238, 0.75);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.st-flow__evac span {
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--rv-faint);
+}
+
+.st-tip {
+  padding: 6px 9px;
+  border: 1px solid var(--st-line);
+  border-radius: 6px;
+  background: rgba(8, 16, 28, 0.94);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--rv-muted);
+}
+
+.st-tip__title {
+  font-weight: 700;
+  color: var(--rv-text);
+}
+
+/* Marks in the flow's lanes. */
+.st-fmark {
+  cursor: default;
+}
+
+.st-fmark__dot {
+  stroke: #0c1524;
+  stroke-width: 1.5;
+}
+
+.st-fmark__dot--pilot {
+  fill: var(--st-pilot);
+}
+
+.st-fmark__dot--titan {
+  fill: var(--st-titan);
+}
+
+.st-fmark--death path {
+  stroke: var(--rv-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.st-fmark--evac {
+  opacity: 0.5;
+}
+
+.st-fmark--hot {
+  opacity: 1;
+}
+
+.st-fmark--hot .st-fmark__dot {
+  stroke: var(--rv-text);
+}
+
+.st-fmark--hot.st-fmark--death path {
+  stroke: var(--st-loss);
+  stroke-width: 2.6;
+}
+
+.st-swatch--evac {
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+  border-left: 1px dashed rgba(226, 236, 238, 0.45);
+  background: rgba(226, 236, 238, 0.1);
+}
+
+/* Map and timeline, side by side. */
+.st-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px;
+}
+
+.st-pair--map {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+}
+
+/* The map: a square, the minimap picture under a canvas (cloud, lines), HTML marks on top (MatchMap.tsx). */
+.st-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--rv-radius-sm);
+  background: #08101c;
+}
+
+.st-map__art,
+.st-map__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.st-map__art {
+  object-fit: fill;
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+.st-map__mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 1.5px solid #0c1524;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.st-map__mark::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.st-map__mark--pilot {
+  background: var(--st-pilot);
+}
+
+.st-map__mark--titan {
+  background: var(--st-titan);
+}
+
+.st-map__mark--death {
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--rv-text) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--rv-text) 42% 58%, transparent 58%);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+}
+
+.st-map__mark--evac {
+  opacity: 0.55;
+}
+
+.st-map__mark--hot {
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1.45);
+  border-color: var(--rv-text);
+}
+
+.st-map__mark--hot.st-map__mark--death {
+  background:
+    linear-gradient(45deg, transparent 40%, var(--st-loss) 40% 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, var(--st-loss) 40% 60%, transparent 60%);
+}
+
+.st-panel--feed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.st-feed {
+  flex: 1 1 0;
+  min-height: 300px;
+  margin: 0;
+  padding: 0 6px 0 0;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-feed__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--st-chip);
+  font-size: 12.5px;
+}
+
+.st-feed__row--ai {
+  opacity: 0.62;
+}
+
+.st-feed__row--evac {
+  opacity: 0.6;
+}
+
+/* The first evac row carries the divider above it. */
+.st-feed__row--evac-first {
+  position: relative;
+  margin-top: 26px;
+}
+
+.st-feed__row--evac-first::before {
+  content: attr(data-evac);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -21px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(226, 236, 238, 0.35);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
+}
+
+.st-feed__row--hot {
+  outline: 1px solid rgba(var(--rv-accent-rgb), 0.7);
+}
+
+.st-feed__time {
+  flex: none;
+  width: 36px;
+  color: var(--rv-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-feed__name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-feed__name--grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-feed__weapon {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid rgba(175, 233, 220, 0.22);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--rv-muted);
+  white-space: nowrap;
+}
+
+.st-feed__extra,
+.st-feed__tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.st-feed__extra {
+  background: var(--st-callout);
+  color: #1a1206;
+}
+
+.st-feed__tag--frag {
+  background: #24303d;
+  color: #d5dde4;
+}
+
+.st-feed__tag--titan {
+  background: #3a2d12;
+  color: #f1c56b;
+}
+
+.st-feed__tag--ai {
+  background: #1a222c;
+  color: #8d99a6;
+}
+
+.st-feed__tag--death {
+  background: var(--st-loss);
+  color: #1a0d06;
+}
+
+/* A player joining or leaving: lighter than a kill, with the team sizes after it (your team v enemy). */
+.st-feed__row--roster {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--st-line-soft);
+}
+
+.st-feed__verb {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--rv-muted);
+}
+
+.st-feed__size {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--rv-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.st-feed__size span {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.st-feed__tag--roster {
+  background: #1a222c;
+  color: #8d99a6;
+}
+
+/* Bars: kills by weapon. */
+.st-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.st-bar {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.st-bars--narrow .st-bar {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.st-bar__name {
+  text-align: right;
+  font-size: 12px;
+  color: var(--rv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-bar__track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-bar__fill {
+  display: inline-block;
+  height: 12px;
+  border-radius: 0 3px 3px 0;
+}
+
+.st-fill--pilot {
+  background: var(--st-pilot);
+}
+
+.st-fill--titan {
+  background: var(--st-titan);
+}
+
+.st-bar__count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Head to head: a grid, one column per opponent. */
+.st-h2h {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-h2h__row {
+  display: grid;
+  border-bottom: 1px solid var(--st-line-soft);
+}
+
+.st-h2h__row:last-child {
+  border-bottom: 0;
+}
+
+.st-h2h__row > span {
+  padding: 6px 4px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-h2h__row > span:first-child {
+  text-align: left;
+}
+
+.st-h2h__row--head {
+  border-bottom-color: var(--st-line);
+  font-size: 10.5px;
+  color: var(--rv-faint);
+}
+
+.st-h2h__row--focus {
+  background: rgba(var(--rv-accent-rgb), 0.13);
+  font-weight: 600;
+}
+
+.st-h2h__even {
+  color: var(--st-draw);
+}
+
+/* Totals tabs */
+.st-totals__top {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.st-switch .mode-switch {
+  margin: 4px 0 0;
+}
+
+.st-filter select {
+  display: block;
+  margin-top: 4px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--st-line);
+  border-radius: var(--rv-radius-sm);
+  background: var(--rv-bg-soft);
+  color: var(--rv-text);
+}
+
+.st-totals__source {
+  flex: 1;
+  margin: 0;
+  text-align: right;
+}
+
+.st-edge--ea {
+  border-color: rgba(39, 106, 252, 0.45);
+}
+
+.st-edge--revive {
+  border-color: rgba(10, 213, 115, 0.35);
+}
+
+.st-record {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.st-record .st-note {
+  margin: 4px 0 0;
+}
+
+.st-record__big {
+  margin-top: 4px;
+  font-family: var(--rv-font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.st-record__games {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.st-bests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.st-best {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--rv-radius-sm);
+  background: var(--st-chip);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.st-best:hover {
+  border-color: var(--rv-accent);
+}
+
+.st-best__big {
+  min-width: 60px;
+  font-family: var(--rv-font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--st-callout);
+}
+
+.st-best__detail {
+  display: block;
+  font-size: 12px;
+  color: var(--rv-muted);
+}
+
+.st-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 32px;
+  text-align: center;
+}
+
+.st-empty__title {
+  font-family: var(--rv-font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.st-empty__body {
+  max-width: 520px;
+  color: var(--rv-muted);
+}
+
+/* Narrow windows: sections that sit side by side stack. */
+@media (max-width: 1060px) {
+  .st-boards,
+  .st-pair,
+  .st-pair--map,
+  .st-trio {
+    grid-template-columns: 1fr;
+  }
+
+  .st-tiles,
+  .st-callouts--six {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .st-feed {
+    flex: none;
+    height: 360px;
+  }
+
+  .st-map {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .st-header__result {
+    font-size: 40px;
+  }
+
+  .st-header__score {
+    font-size: 34px;
+  }
+}
+
+/* Stats page text can be highlighted and copied (names, numbers); controls and charts stay unselectable. */
+.stats {
+  user-select: text;
+}
+
+.stats button,
+.stats [role='tab'],
+.stats .st-nav,
+.stats .st-flow {
+  user-select: none;
+}
+
+.stats .st-table__name button {
+  user-select: text;
+}

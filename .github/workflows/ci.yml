@@ -1,0 +1,48 @@
+# Lint, typecheck and test every package, and build the launcher installer (unsigned) on Windows. The launcher build
+# carries a placeholder client, like released launchers, which download the client from the client feed.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  launcher:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @revive/launcher run stage-client --placeholder
+      - run: pnpm --filter @revive/launcher run make
+      - run: pnpm --filter @revive/launcher run verify-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-installer
+          path: apps/launcher/out/make/squirrel.windows/x64/
+          retention-days: 3

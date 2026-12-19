@@ -1,0 +1,17 @@
+node_modules/
+.turbo/
+.vite/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+
+# Launcher: the staged R2Revive client (built by apps/launcher/scripts/stage-client.mjs, never committed)
+apps/launcher/client/
+
+# Launcher code signing: the Artifact Signing dlib (scripts/get-signing-tools.mjs) and per-build settings
+apps/launcher/.signing/

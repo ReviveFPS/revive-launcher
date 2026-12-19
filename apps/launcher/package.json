@@ -1,0 +1,55 @@
+{
+  "name": "@revive/launcher",
+  "productName": "ReviveFPS",
+  "version": "0.1.24",
+  "private": true,
+  "description": "Revive launcher for Titanfall 2",
+  "author": {
+    "name": "ReviveFPS"
+  },
+  "license": "MIT",
+  "main": ".vite/build/main.cjs",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "stage-launcher": "electron-forge make && node scripts/stage-launcher.mjs",
+    "publish-launcher": "node scripts/publish-launcher.mjs",
+    "stage-client": "node scripts/stage-client.mjs",
+    "release-client": "node scripts/release-client.mjs",
+    "client-signing-key": "node scripts/client-signing-key.mjs",
+    "signing-tools": "node scripts/get-signing-tools.mjs",
+    "verify-build": "node scripts/verify-build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-kms": "3.1169.0",
+    "@aws-sdk/client-s3": "3.1164.0",
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-squirrel": "^8.0.1",
+    "@electron-forge/plugin-fuses": "^8.0.1",
+    "@electron-forge/plugin-vite": "^8.0.1",
+    "@electron-forge/shared-types": "^8.0.1",
+    "@electron/fuses": "^2.1.0",
+    "@electron/windows-sign": "^2.1.0",
+    "@revive/stats-core": "workspace:*",
+    "@revive/ui": "workspace:*",
+    "@types/electron-squirrel-startup": "^1.0.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": ">=5.0.0 <7",
+    "electron": ">=44.0.0 <46",
+    "fflate": "^0.8.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.11.2",
+    "vite": "^8.0.0",
+    "vitest": ">=4.0.0 <6"
+  }
+}

@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Electron Forge packages the app from a flat node_modules, like npm makes.
+nodeLinker: hoisted
+
+# Supply-chain guard: only install package versions published at least 14 days ago.
+minimumReleaseAge: 20160
+
+allowBuilds:
+  electron-winstaller: true
+  # esbuild finds its binary in its @esbuild/<platform> package without running its
+  # install script.
+  esbuild: false
+
+overrides:
+  # electron-winstaller 5.4.4 (the latest) still asks for @electron/windows-sign 1.x, whose signtool stand-in for
+  # Squirrel breaks when the checkout path has a space ("Code Projects"): it finds its own folder by parsing a
+  # stack trace (cross-dirname). 2.x, which the packager already uses, uses import.meta.dirname; same API.
+  electron-winstaller>@electron/windows-sign: 2.1.0

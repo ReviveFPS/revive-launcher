@@ -1,0 +1,134 @@
+# Builds and stages a launcher release when a push to main raises "version" in apps/launcher/package.json above the
+# feed's signed launcher (https://launcher.revivefps.com/updates/win32/x64/launcher.json). Any other push only looks.
+# Staging is not publishing: the build waits until `pnpm publish-launcher` checks it against this run's artifact
+# launcher-<version>, signs it and puts it on the feed. Installed launchers take only signed releases, so a push to
+# main alone never ships a launcher. Releases carry no client: launchers download it from the client feed.
+# The names of Revive's own services are repository secrets, so they stay out of the public logs.
+name: Release launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/launcher/**
+      - packages/ui/**
+      - pnpm-lock.yaml
+      - .github/workflows/release-launcher.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancelled half way: staging uploads the package, the installer, RELEASES and then staged.json.
+concurrency:
+  group: release-launcher
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Off until the repository variable RELEASES_ENABLED is true.
+    if: vars.RELEASES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        shell: bash
+        run: |
+          version=$(jq -r .version apps/launcher/package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad launcher version '$version'"; exit 1; }
+          feed_url=https://launcher.revivefps.com/updates/win32/x64
+          # The signed manifest names the feed's launcher; before the first signed release, RELEASES does.
+          status=$(curl -sS --max-time 30 -o launcher.json -w '%{http_code}' "$feed_url/launcher.json") \
+            || { echo "could not read the feed's launcher.json"; exit 1; }
+          if [ "$status" = 200 ]; then
+            feed=$(jq -r '.manifest | fromjson | .version' launcher.json)
+          elif [ "$status" = 403 ] || [ "$status" = 404 ]; then
+            releases=$(curl -fsS --max-time 30 "$feed_url/RELEASES") || { echo "could not read the feed's RELEASES"; exit 1; }
+            feed=$(grep -oE 'ReviveFPS-[0-9]+\.[0-9]+\.[0-9]+-full\.nupkg' <<<"$releases" \
+              | sed -E 's/^ReviveFPS-(.*)-full\.nupkg$/\1/' | sort -V | tail -1 || true)
+          else
+            echo "the feed's launcher.json answered HTTP $status"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "$feed" ]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Launcher $version is already on the feed. Raise \"version\" in apps/launcher/package.json to release." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$(printf '%s\n%s\n' "$feed" "$version" | sort -V | tail -1)" = "$version" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "Staging launcher $version (the feed has ${feed:-nothing})." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "apps/launcher/package.json says $version, below the feed's $feed: Squirrel only installs higher versions"
+            exit 1
+          fi
+
+  stage:
+    needs: check
+    if: needs.check.outputs.release == 'true' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    # A normal run takes about 5 minutes; without a limit a hang holds the runner for 6 hours.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # AWS and Azure (code signing) trust only main
+    env:
+      REVIVE_SIGN: ${{ secrets.AZURE_CLIENT_ID != '' && 'azure' || '' }}
+      REVIVE_SIGN_ENDPOINT: ${{ secrets.REVIVE_SIGN_ENDPOINT }}
+      REVIVE_SIGN_ACCOUNT: ${{ secrets.REVIVE_SIGN_ACCOUNT }}
+      REVIVE_SIGN_PROFILE: ${{ secrets.REVIVE_SIGN_PROFILE }}
+      REVIVE_SIGN_PUBLISHER: ${{ secrets.REVIVE_SIGN_PUBLISHER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @revive/launcher run typecheck
+      - run: pnpm --filter @revive/launcher run test
+      - run: pnpm --filter @revive/launcher run stage-client --placeholder
+      - name: Azure sign-in for code signing
+        if: env.REVIVE_SIGN == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: .NET 10 runtime for the Artifact Signing dlib
+        if: env.REVIVE_SIGN == 'azure'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - if: env.REVIVE_SIGN == 'azure'
+        run: pnpm --filter @revive/launcher run signing-tools
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Build and stage
+        # Usually 2-3 minutes: make, then stage-launcher (which logs each step, so a hang shows where).
+        timeout-minutes: 15
+        env:
+          REVIVE_UPDATES_BUCKET: ${{ secrets.REVIVE_UPDATES_BUCKET }}
+        run: pnpm --filter @revive/launcher run stage-launcher
+      # GitHub's copy of what was staged: publish-launcher refuses a bucket staged.json that differs from it.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ needs.check.outputs.version }}
+          path: apps/launcher/out/staged.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Summary
+        shell: bash
+        run: |
+          {
+            echo "### Launcher ${{ needs.check.outputs.version }} staged, not published yet"
+            echo
+            echo "Players get it once it is signed and published (pnpm publish-launcher)."
+            echo
+            echo "Code signed: ${REVIVE_SIGN:-no}"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,245 @@
+/* Revive theme, first pass (2026-11-23). Colors and fonts follow the player site (revivefps.com). */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+
+:root {
+  color-scheme: dark;
+
+  --rv-bg: #060a12;
+  --rv-bg-soft: #0a1220;
+  --rv-bg-raised: #0f1a2b;
+  --rv-panel: rgba(10, 18, 32, 0.72);
+  --rv-panel-strong: rgba(9, 16, 28, 0.92);
+  --rv-border: rgba(175, 233, 220, 0.14);
+  --rv-border-strong: rgba(212, 190, 124, 0.24);
+  --rv-text: #f3f7f8;
+  --rv-muted: rgba(226, 236, 238, 0.74);
+  --rv-faint: rgba(226, 236, 238, 0.46);
+  --rv-accent: #ff8400;
+  --rv-accent-strong: #ff7500;
+  --rv-accent-rgb: 255, 132, 0;
+  --rv-gold: #d8c58d;
+  --rv-green: #97c5a7;
+  --rv-danger: #ff6b5b;
+
+  --rv-font-body: 'Inter', system-ui, sans-serif;
+  --rv-font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --rv-font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  --rv-radius-lg: 20px;
+  --rv-radius-md: 14px;
+  --rv-radius-sm: 10px;
+  --rv-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+  --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--rv-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--rv-text);
+  background: linear-gradient(90deg, #000000 0%, #18252b 50%, #05080f 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--rv-font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--rv-accent-rgb), 0.8);
+  outline-offset: 2px;
+}
+
+/* Logo */
+.rv-logo {
+  display: block;
+  width: auto;
+  user-select: none;
+}
+
+/* Buttons */
+.rv-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--rv-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 160ms var(--rv-ease),
+    border-color 160ms var(--rv-ease),
+    transform 160ms var(--rv-ease),
+    box-shadow 160ms var(--rv-ease);
+}
+
+.rv-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--rv-border-strong);
+}
+
+.rv-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.rv-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Compact: row actions in lists. */
+.rv-button--sm {
+  padding: 0.28rem 0.7rem;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.rv-button--md {
+  padding: 0.5rem 0.95rem;
+}
+
+.rv-button--lg {
+  padding: 0.7rem 1.4rem;
+  font-size: 15px;
+}
+
+.rv-button--xl {
+  padding: 1rem 3.2rem;
+  font-family: var(--rv-font-display);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: var(--rv-radius-md);
+}
+
+.rv-button--primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--rv-accent) 0%, var(--rv-accent-strong) 100%);
+  color: #120800;
+  box-shadow: 0 10px 30px rgba(var(--rv-accent-rgb), 0.28);
+}
+
+.rv-button--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ff9520 0%, var(--rv-accent) 100%);
+  border-color: transparent;
+  box-shadow: 0 14px 40px rgba(var(--rv-accent-rgb), 0.38);
+}
+
+.rv-button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--rv-muted);
+}
+
+.rv-button--ghost:hover:not(:disabled) {
+  color: var(--rv-text);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: transparent;
+}
+
+.rv-button--danger {
+  border-color: rgba(255, 107, 91, 0.4);
+  color: var(--rv-danger);
+}
+
+/* Panels */
+.rv-panel {
+  background: var(--rv-panel);
+  border: 1px solid var(--rv-border);
+  border-radius: var(--rv-radius-lg);
+  padding: 1.25rem 1.4rem;
+  backdrop-filter: blur(12px);
+}
+
+.rv-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.rv-panel__title {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--rv-muted);
+}
+
+.rv-panel__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Status dot */
+.rv-status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--rv-faint);
+}
+
+.rv-status-dot--ok {
+  background: var(--rv-green);
+  box-shadow: 0 0 10px rgba(151, 197, 167, 0.6);
+}
+
+.rv-status-dot--busy {
+  background: var(--rv-accent);
+  box-shadow: 0 0 10px rgba(var(--rv-accent-rgb), 0.6);
+  animation: rv-pulse 1.2s ease-in-out infinite;
+}
+
+.rv-status-dot--warn {
+  background: var(--rv-gold);
+}
+
+.rv-status-dot--error {
+  background: var(--rv-danger);
+}
+
+@keyframes rv-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-status-dot--busy {
+    animation: none;
+  }
+}
