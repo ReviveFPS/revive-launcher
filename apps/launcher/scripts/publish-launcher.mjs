@@ -21,6 +21,7 @@
 //   - the feed's signed launcher is older, and the signing key is trusted by the launchers that will check this release
 //     (the live release's launcherkeys.ts) and by this release (so it can check the next one);
 // then it asks for the version to be typed. It uploads the copies it checked, not the bucket's, the manifest last.
+// A real publish then adds the version's release on GitHub, which links to the installer.
 // The bucket and the key come from REVIVE_UPDATES_BUCKET and REVIVE_LAUNCHER_SIGNING_KMS_KEY, set in the environment or
 // in the release settings file (scripts/lib/releaseconfig.mjs).
 import { execFileSync } from 'node:child_process';
@@ -44,6 +45,7 @@ import {
   packageFileOf,
   parseStagedRecord,
   PUBLIC_FEED,
+  releaseNotesText,
   sameFiles,
   SETUP_FILE,
   STAGED_RECORD,
@@ -57,7 +59,7 @@ const repoDir = path.resolve(appDir, '..', '..');
 const REPO = 'ReviveFPS/revive-launcher';
 const WORKFLOW = '.github/workflows/release-launcher.yml';
 const KEYS_FILE = 'apps/launcher/src/main/launcherkeys.ts';
-const LAUNCHER_PATHS = ['apps/launcher', 'packages/ui', 'pnpm-lock.yaml', WORKFLOW];
+const LAUNCHER_PATHS = ['apps/launcher', 'packages/stats-core', 'packages/ui', 'pnpm-lock.yaml', WORKFLOW];
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
@@ -216,6 +218,32 @@ async function publish() {
     `publish-launcher: launcher ${version} is live on ${store.where}.` +
       (dryRun ? '' : ' Launchers pick it up within the hour or at their next start.'),
   );
+
+  // 9. The release on GitHub. The launcher is live by now, so a failure here is only a warning.
+  if (!dryRun) {
+    const notes = releaseNotesText(liveCommit ? { liveVersion: live.version, changes } : {});
+    githubRelease(record.commit, notes);
+  }
+}
+
+function githubRelease(commit, notes) {
+  const file = path.join(work, 'release-notes.md');
+  fs.writeFileSync(file, notes);
+  const tag = `v${version}`;
+  const title = `Revive FPS launcher ${version}`;
+  try {
+    const url = gh(
+      ...['release', 'create', tag, '-R', REPO, '--target', commit],
+      ...['--title', title, '--notes-file', file, '--latest'],
+    );
+    console.log(`publish-launcher: GitHub release ${url.trim()}`);
+  } catch (error) {
+    console.warn(`publish-launcher: the launcher is live, but its GitHub release failed: ${error.message}`);
+    console.warn(
+      `publish-launcher: add it with: gh release create ${tag} -R ${REPO} --target ${commit} --title "${title}" --latest`,
+    );
+    console.warn(`with these notes:\n\n${notes}`);
+  }
 }
 
 /** The newest successful release-launcher.yml run on main that saved launcher-<version>, and its staged.json. */

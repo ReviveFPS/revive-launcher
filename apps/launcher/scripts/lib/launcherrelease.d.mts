@@ -42,4 +42,5 @@ export declare function launcherManifestText(release: {
   pkg: LauncherPackage;
 }): string;
 export declare function envelopeRelease(text: string): { version: string; commit?: string };
+export declare function releaseNotesText(release: { liveVersion?: string; changes?: string }): string;
 export declare function launcherKeyIds(sourceText: string): string[];

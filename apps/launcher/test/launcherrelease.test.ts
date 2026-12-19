@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkBuild,
   parseStagedRecord,
+  releaseNotesText,
   sameFiles,
   stagedRecordText,
 } from '../scripts/lib/launcherrelease.mjs';
@@ -103,5 +104,26 @@ describe('staged.json', () => {
     expect(bad({ files: { ...files, RELEASES: { size: 1, sha256: 'nope' } } })).toThrow(
       /not a launcher build/,
     );
+  });
+});
+
+describe('releaseNotesText', () => {
+  const link =
+    '[Download the installer](https://launcher.revivefps.com/updates/win32/x64/ReviveFPS-Setup.exe)';
+
+  it('links to the installer and lists the changes', () => {
+    const notes = releaseNotesText({
+      liveVersion: '0.1.24',
+      changes: 'abc1234 Stats: fix a chart\ndef5678 Bump @types/node from 22.1.0 to 22.2.0',
+    });
+    expect(notes).toContain(link);
+    expect(notes).toContain('## Changes since 0.1.24\n\n- abc1234 Stats: fix a chart\n');
+    expect(notes).toContain('- def5678 Bump `@types/node` from');
+  });
+
+  it('leaves the list out when there is nothing to compare with', () => {
+    expect(releaseNotesText({})).toContain(link);
+    expect(releaseNotesText({})).not.toContain('Changes');
+    expect(releaseNotesText({ liveVersion: '0.1.24', changes: '' })).not.toContain('Changes');
   });
 });

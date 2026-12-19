@@ -160,6 +160,24 @@ export function envelopeRelease(text) {
   };
 }
 
+/**
+ * The text of a version's GitHub release. It links to the installer on the feed instead of attaching a copy, so there
+ * is one download. `changes` is `git log --oneline` since `liveVersion`.
+ */
+export function releaseNotesText({ liveVersion, changes }) {
+  const lines = [
+    `**[Download the installer](${PUBLIC_FEED}/${SETUP_FILE})** (Windows, always the newest version)`,
+    '',
+    'You need an owned and installed copy of Titanfall 2. An installed launcher updates itself.',
+  ];
+  if (liveVersion && changes) {
+    lines.push('', `## Changes since ${liveVersion}`, '');
+    // Package names like @types/node go in code, or GitHub reads them as a mention of somebody.
+    for (const change of changes.split('\n')) lines.push(`- ${change.replace(/(^|\s)(@\S+)/g, '$1`$2`')}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
 /** Key ids of the public keys listed in src/main/launcherkeys.ts (read as text: the scripts cannot load TypeScript). */
 export function launcherKeyIds(sourceText) {
   const pems = sourceText.match(/-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----/g) ?? [];

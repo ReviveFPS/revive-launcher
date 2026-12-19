@@ -10,6 +10,11 @@ EA or Revive FPS servers, the advanced stats menu shows you a comprehensive brea
 
 Revive FPS is not affiliated with or endorsed by Electronic Arts, Respawn Entertainment or the Northstar project.
 
+## Download
+
+[Download the installer](https://launcher.revivefps.com/updates/win32/x64/ReviveFPS-Setup.exe) (Windows). The link always
+gives you the newest version, and the launcher keeps itself up to date after that.
+
 ## Requirements
 
 An owned and installed copy of Titanfall 2.

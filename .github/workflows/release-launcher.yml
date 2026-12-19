@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - apps/launcher/**
+      - packages/stats-core/**
       - packages/ui/**
       - pnpm-lock.yaml
       - .github/workflows/release-launcher.yml
