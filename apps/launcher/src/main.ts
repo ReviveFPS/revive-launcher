@@ -21,6 +21,7 @@ import {
   type EALinkResult,
   type GameState,
   type LauncherState,
+  type LoadoutSyncView,
   type LogChunk,
   type SocialAction,
   type SocialView,
@@ -32,6 +33,7 @@ import { fixInstalledAppIcon } from './main/appicon';
 import { ClientFeed } from './main/clientfeed';
 import { readEAApp } from './main/eaapp';
 import { linkEAAccount } from './main/ealink';
+import { EALoadouts } from './main/ealoadouts';
 import { CLIENT_SIGNING_KEYS } from './main/clientkeys';
 import { LauncherController } from './main/controller';
 import { canWrite, grantFolderAccess } from './main/folderaccess';
@@ -120,7 +122,7 @@ const controller: LauncherController = new LauncherController({
 
 function send(
   channel: string,
-  value: LauncherState | UpdateStatus | AccountState | SocialView | string | null,
+  value: LauncherState | UpdateStatus | AccountState | SocialView | LoadoutSyncView | string | null,
 ) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, value);
 }
@@ -168,6 +170,16 @@ function linkEA(): Promise<EALinkResult> {
     });
   return linking;
 }
+
+// The player's EA loadouts, copied to Revive once by itself and then with the Play page's button (ealoadouts.ts).
+const loadouts = new EALoadouts({
+  account,
+  profileDir: () => controller.eaProfileDir(),
+  gameOpen: () => ['starting', 'running'].includes(controller.state.game.kind),
+});
+loadouts.on('view', (view) => send(IPC.loadouts, view));
+account.on('state', () => void loadouts.check());
+controller.on('state', () => void loadouts.check());
 
 // Friends and parties: a live connection to the api while signed in.
 const social = new SocialManager({ apiUrl: __REVIVE_API_URL__, account });
@@ -296,6 +308,8 @@ function registerIpc() {
     account.signOut((options as { everywhere?: unknown })?.everywhere === true),
   );
   handle(IPC.linkEA, () => linkEA());
+  handle(IPC.getLoadouts, () => loadouts.view);
+  handle(IPC.syncLoadouts, () => loadouts.sync());
   handle(IPC.getState, () => controller.state);
   handle(IPC.refresh, () => controller.refresh());
   handle(IPC.selectInstall, (dir: unknown) => {

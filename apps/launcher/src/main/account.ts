@@ -55,6 +55,8 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
   private eaName: string | null = null;
   /** True once /v1/me answered in this run: only then does a null eaName mean "not linked". */
   private eaKnown = false;
+  /** When the EA loadouts were last copied; undefined while unknown or not offered. */
+  private loadoutsSyncedAt: string | null | undefined;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
 
@@ -94,11 +96,16 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
     const answer = await this.call('GET', '/v1/me', undefined, stored.token);
     if (this.stored !== stored) return;
     if (answer?.status === 200) {
-      const body = answer.body as { account?: { email?: unknown }; ea?: { name?: unknown } | null };
+      const body = answer.body as {
+        account?: { email?: unknown };
+        ea?: { name?: unknown; loadoutsSyncedAt?: unknown } | null;
+      };
       const account = body.account;
       // A link whose EA name Stryder did not give still counts as linked.
       this.eaName = body.ea ? (typeof body.ea.name === 'string' && body.ea.name) || 'Linked' : null;
       this.eaKnown = true;
+      const synced = body.ea?.loadoutsSyncedAt;
+      this.loadoutsSyncedAt = typeof synced === 'string' || synced === null ? synced : undefined;
       const email = typeof account?.email === 'string' ? account.email : stored.email;
       if (email !== stored.email) await this.save({ ...stored, email });
       this.set({
@@ -108,6 +115,7 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
         offline: false,
         eaName: this.eaName,
         eaKnown: true,
+        loadoutsSyncedAt: this.loadoutsSyncedAt,
       });
     } else if (answer?.status === 401) {
       await this.clear();
@@ -119,6 +127,7 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
         offline: true,
         eaName: this.eaName,
         eaKnown: this.eaKnown,
+        loadoutsSyncedAt: this.loadoutsSyncedAt,
       });
     }
   }
@@ -162,6 +171,7 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
     await this.save(stored);
     this.eaName = null;
     this.eaKnown = false;
+    this.loadoutsSyncedAt = undefined;
     this.set({
       kind: 'signed-in',
       accountId: stored.accountId,
@@ -291,6 +301,7 @@ export class AccountManager extends EventEmitter<{ state: [AccountState] }> {
     this.stored = null;
     this.eaName = null;
     this.eaKnown = false;
+    this.loadoutsSyncedAt = undefined;
     await fs.rm(this.options.file, { force: true });
     this.set({ kind: 'signed-out' });
   }

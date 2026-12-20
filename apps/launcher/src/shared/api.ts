@@ -118,7 +118,8 @@ export type AccountState =
    * `offline`: the api could not be reached to confirm the session; it is kept until the api rejects it. `eaName`: the
    * linked EA account, null until the first game start through the launcher links it, or while unknown.
    * `eaKnown`: the api has answered in this run, so a null `eaName` really means "not linked" (false while loading
-   * or offline before the first answer).
+   * or offline before the first answer). `loadoutsSyncedAt`: when the EA loadouts were last copied to Revive (an ISO
+   * date), null for never, undefined while unknown, not linked or not offered by the api.
    */
   | {
       kind: 'signed-in';
@@ -127,7 +128,14 @@ export type AccountState =
       offline: boolean;
       eaName: string | null;
       eaKnown: boolean;
+      loadoutsSyncedAt?: string | null;
     };
+
+/** The EA loadouts this PC has (ealoadouts.ts). `capturedAt`: when the game last saved them (ms), null without a file. */
+export interface LoadoutSyncView {
+  capturedAt: number | null;
+  syncing: boolean;
+}
 
 export interface AccountResult {
   ok: boolean;
@@ -316,6 +324,10 @@ export interface ReviveApi {
   signOut(options: { everywhere: boolean }): Promise<AccountResult>;
   /** Links the EA account signed in to the EA app (ealink.ts); the game then signs in without asking. */
   linkEA(): Promise<EALinkResult>;
+  getLoadouts(): Promise<LoadoutSyncView>;
+  onLoadouts(listener: (view: LoadoutSyncView) => void): () => void;
+  /** Replaces the player's Revive loadouts with the ones from their last EA game; ask them first. */
+  syncLoadouts(): Promise<AccountResult>;
   getState(): Promise<LauncherState>;
   onState(listener: (state: LauncherState) => void): () => void;
   refresh(): Promise<LauncherState>;
@@ -352,6 +364,9 @@ export const IPC = {
   signIn: 'account:sign-in',
   signOut: 'account:sign-out',
   linkEA: 'account:link-ea',
+  getLoadouts: 'loadouts:get',
+  loadouts: 'loadouts:state',
+  syncLoadouts: 'loadouts:sync',
   getSocial: 'social:get',
   social: 'social:state',
   searchPlayers: 'social:search',

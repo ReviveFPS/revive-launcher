@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import type { AccountState, GameMode, LauncherState, SocialView } from '../../shared/api';
 import { clientLabel, clientUpdateLabel, hostOf, installLabel, shortVersion } from '../format';
 import { InstallChoice } from '../InstallChoice';
+import { LoadoutsPanel } from '../LoadoutsPanel';
 import { revive } from '../revive';
 
 interface Props {
@@ -385,6 +386,9 @@ export function PlayScreen({ state, account, social, onShowLogs, onShowSettings 
           </div>
           <p className="fact__detail">Servers: {bundle ? hostOf(bundle.gateway) : 'unknown'}</p>
         </Panel>
+        {signedIn && eaLinked && state.eaAvailable && account.loadoutsSyncedAt !== undefined && (
+          <LoadoutsPanel syncedAt={account.loadoutsSyncedAt} gameOpen={gameActive} />
+        )}
       </div>
     </div>
   );
