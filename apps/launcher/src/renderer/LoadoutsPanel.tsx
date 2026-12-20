@@ -59,15 +59,14 @@ export function LoadoutsPanel({ syncedAt, gameOpen }: { syncedAt: string | null;
         </p>
       )}
       {capturedAt !== null && (
-        <button
-          type="button"
-          className="link"
+        <Button
+          className="loadouts__copy"
           disabled={syncing || gameOpen}
           title={gameOpen ? 'Close Titanfall 2 first' : undefined}
           onClick={() => setConfirming(true)}
         >
           Copy from EA
-        </button>
+        </Button>
       )}
       {confirming && (
         <ConfirmCopy
