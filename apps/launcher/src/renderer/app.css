@@ -530,6 +530,20 @@ code {
   color: var(--rv-danger);
 }
 
+/* Stands out in the card, but stays below the filled Play button. */
+.facts .loadouts__copy {
+  width: 100%;
+  margin-top: 12px;
+  border-color: rgba(var(--rv-accent-rgb), 0.6);
+  background: rgba(var(--rv-accent-rgb), 0.14);
+  color: var(--rv-accent);
+}
+
+.facts .loadouts__copy:hover:not(:disabled) {
+  border-color: var(--rv-accent);
+  background: rgba(var(--rv-accent-rgb), 0.24);
+}
+
 .fact {
   display: flex;
   align-items: center;
