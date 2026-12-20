@@ -510,6 +510,26 @@ code {
   gap: 14px;
 }
 
+/* With the EA loadouts panel. */
+.facts:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1060px) {
+  .facts:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.facts .fact__detail--wrap {
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.facts .loadouts__error {
+  color: var(--rv-danger);
+}
+
 .fact {
   display: flex;
   align-items: center;

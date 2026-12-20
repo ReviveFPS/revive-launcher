@@ -19,6 +19,11 @@ The Windows launcher players install. It:
   `RV_LINK_CODE` environment variable, not on the command line, which R2Revive logs. The game sends it with its EA
   login, and the gateway links the EA account to the Revive account; Settings shows the linked EA account after the
   game exits;
+- copies the player's EA loadouts and cosmetics to Revive, one way (`src/main/ealoadouts.ts`). Only the game can read
+  them, so the client's `R2Revive.EA` mod writes them to a file in the EA profile while the player is in EA's lobby, and
+  the launcher sends that file to the api once the game is closed. That happens by itself once per Revive account (the
+  api remembers it); after that only with **Copy from EA** on the Play page, which asks first because it replaces every
+  Revive loadout. The panel is hidden until an EA account is linked, and while the api does not offer this;
 - links the game to itself (`src/main/gamelink.ts`): for each game start it opens a named pipe with a random name
   and gives the game the name and a random key (`RV_PIPE`, `RV_PIPE_KEY`, environment again). Once the game sends the
   key, the launcher sends it the friends and party state of the Party page after every change, and runs the few
