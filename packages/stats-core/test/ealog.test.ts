@@ -100,6 +100,17 @@ function game(): LogLine[] {
 }
 
 describe('EA log reader', () => {
+  it('marks a custom game by its playlist, and leaves logs without one unmarked', () => {
+    const on = (playlist: string) => {
+      const [start, ...rest] = game();
+      const report = buildReport(readEAGame([{ ...start, playlist }, ...rest])!);
+      return [report.custom, summarize(report).custom];
+    };
+    expect(on('private_match')).toEqual([true, true]);
+    expect(on('aitdm')).toEqual([false, false]);
+    expect(readEAGame(game())?.custom).toBe(false);
+  });
+
   it('reads a finished game, with times from the start of play and the evac kept apart', () => {
     const match = readEAGame(game());
     expect(match).toMatchObject({

@@ -8,7 +8,7 @@ import { WIN_CHANCE_MODEL, winChance } from './winchance';
 /**
  * Bump when a rule changes what a report or a summary holds: stored summaries from an older version are rebuilt.
  */
-export const STATS_VERSION = 7;
+export const STATS_VERSION = 8;
 
 /** Frags within this many seconds of the one before make a multi-kill (double, triple, ...). */
 export const MULTI_KILL_GAP_SEC = 4;
@@ -125,6 +125,8 @@ export interface MatchReport {
   result: MatchResult;
   /** The recording player came into a match already under way. */
   joinedLate: boolean;
+  /** A custom game (private match), where the recorder knows. */
+  custom: boolean;
   scoreUs: number;
   scoreThem: number;
   /** Each team's titan time (see `titanSeconds`); null when the recorder did not count titans. */
@@ -439,6 +441,7 @@ export function buildReport(whole: Match, focus?: string): MatchReport {
     localTeam: match.localTeam,
     result: match.result,
     joinedLate: match.joinedLate,
+    custom: match.custom,
     scoreUs: match.scoreUs,
     scoreThem: match.scoreThem,
     titanSeconds: titanSeconds(match),
