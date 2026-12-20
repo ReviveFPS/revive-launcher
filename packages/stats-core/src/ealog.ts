@@ -16,6 +16,9 @@ import { tracksTitanDamage } from './names';
 
 export type LogLine = Record<string, unknown>;
 
+/** The playlist the game plays custom games (private matches) on. */
+const CUSTOM_PLAYLIST = 'private_match';
+
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 const pos = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -436,6 +439,7 @@ export function readEAGame(all: LogLine[]): Match | null {
       ? result
       : 'draw') as MatchResult,
     joinedLate,
+    custom: str(start.playlist) === CUSTOM_PLAYLIST,
     scoreUs,
     scoreThem,
     board,

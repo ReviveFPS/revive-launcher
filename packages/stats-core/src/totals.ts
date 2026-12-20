@@ -14,6 +14,8 @@ export interface MatchSummary {
   mode: string;
   result: MatchResult;
   joinedLate: boolean;
+  /** A custom game (private match); it counts by the same rule as any other game. */
+  custom: boolean;
   scoreUs: number;
   scoreThem: number;
   durationSec: number;
@@ -60,6 +62,7 @@ export function summarize(report: MatchReport): MatchSummary {
     mode: report.mode,
     result: report.result,
     joinedLate: report.joinedLate,
+    custom: report.custom,
     scoreUs: report.scoreUs,
     scoreThem: report.scoreThem,
     durationSec: Math.round(report.durationSec),

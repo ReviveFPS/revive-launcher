@@ -132,6 +132,8 @@ export interface Match {
   result: MatchResult;
   /** The player came into a match already under way. */
   joinedLate: boolean;
+  /** A custom game (private match). False when the recorder did not say: older logs have no playlist. */
+  custom: boolean;
   scoreUs: number;
   scoreThem: number;
   /** Everyone in the match at its end. */

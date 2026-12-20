@@ -499,8 +499,8 @@ export function MatchTab({
               key={g.id}
               type="button"
               className={`st-strip__mark st-strip__mark--${g.result} st-source--${g.source}${g.id === id ? ' st-strip__mark--on' : ''}`}
-              title={`${mapName(g.map)} · ${shortDate(g.startedAt)}`}
-              aria-label={`${mapName(g.map)}, ${shortDate(g.startedAt)}, ${RESULT_LABEL[g.result]}, ${SOURCE_LABEL[g.source]}`}
+              title={`${mapName(g.map)} · ${shortDate(g.startedAt)}${g.custom ? ' · Custom game' : ''}`}
+              aria-label={`${mapName(g.map)}, ${shortDate(g.startedAt)}, ${RESULT_LABEL[g.result]}, ${SOURCE_LABEL[g.source]}${g.custom ? ', custom game' : ''}`}
               aria-current={g.id === id ? 'true' : undefined}
               onClick={() => onPick(g.id)}
             >
@@ -630,6 +630,7 @@ export function MatchTab({
           <div className="st-header__main">
             <div className="st-header__source">
               <span className={`st-tag st-source--${report.source}`}>{SOURCE_LABEL[report.source]}</span>
+              {report.custom && <span className="st-tag st-tag--custom">Custom game</span>}
               <span className="st-note">
                 {report.source === 'ea' ? 'EA server · recorded on this PC' : 'Revive server'}
               </span>
