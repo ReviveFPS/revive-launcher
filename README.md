@@ -44,8 +44,8 @@ pnpm --filter @revive/launcher run make                       # build the (unsig
 `pnpm install` only takes package versions published at least 14 days ago (`minimumReleaseAge` in
 `pnpm-workspace.yaml`) and runs install scripts only for packages listed under `allowBuilds`.
 
-The game's minimap images are not in this repository, so a build from it shows the Stats page's match map without its
-background picture.
+The game's minimap pictures are not in this repository. The launcher copies them from your own Titanfall 2 files into its
+data folder the first time it starts with the game installed, and the Stats page shows them behind the match map.
 
 ## License
 

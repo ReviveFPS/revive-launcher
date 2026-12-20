@@ -11,6 +11,7 @@ import {
   safeStorage,
   shell,
   Tray,
+  utilityProcess,
   type IpcMainInvokeEvent,
 } from 'electron';
 import started from 'electron-squirrel-startup';
@@ -38,6 +39,7 @@ import { detectInstalls, isGameDir } from './main/installs';
 import { GameMonitor } from './main/launch';
 import { serveLocalNotes } from './main/localnotes';
 import { logsDir, readLogChunk } from './main/logs';
+import { Minimaps } from './main/minimaps';
 import { isGameRunning } from './main/processes';
 import { SettingsStore } from './main/settings';
 import { asFake, fakeGames, realIdOf } from './main/fakegames';
@@ -239,6 +241,26 @@ const eaStats = new EAStats({
   },
   indexFile: path.join(app.getPath('userData'), 'stats-ea-index.json'),
 });
+// The Stats page's minimap pictures, copied once from the player's game files into the launcher's data folder.
+const minimaps = new Minimaps({
+  dir: path.join(app.getPath('userData'), 'minimaps'),
+  run: (job, onCopied) =>
+    new Promise((resolve) => {
+      const child = utilityProcess.fork(path.join(__dirname, 'minimapcopy.cjs'), [], {
+        serviceName: 'Minimap copy',
+      });
+      child.on('message', onCopied);
+      child.once('exit', () => resolve());
+      child.postMessage(job);
+    }),
+  onCopied: (map) => send(IPC.minimap, map),
+});
+/** Copies the pictures still missing, once a game folder is known and the game is closed. */
+function copyMinimaps({ install, game }: LauncherState) {
+  if (install && (game.kind === 'idle' || game.kind === 'exited')) void minimaps.copyFrom(install.dir);
+}
+controller.on('state', copyMinimaps);
+
 /** How often the EA log is looked at for a game that ended or started (eaStats.poll). */
 const STATS_POLL_MS = 5_000;
 
@@ -341,6 +363,7 @@ function registerIpc() {
     if (real) return eaStats.report(real, who).then((report) => asFake(report, id));
     return eaStats.report(id, who);
   });
+  handle(IPC.getMinimap, (map: unknown) => minimaps.picture(map));
   handle(IPC.getUpdateStatus, () => updates.getStatus());
   handle(IPC.checkForUpdates, () => updates.check().catch(() => updates.getStatus()));
   handle(IPC.restartToUpdate, () => {

@@ -3,6 +3,8 @@
 // the size shown; the marks are HTML, so they keep their size and can be pointed at.
 import type { FocusEvent, MatchReport } from '@revive/stats-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import minimaps from '../../assets/minimaps/minimaps.json';
+import { revive } from '../../revive';
 
 /** Placement of a minimap, from the map's `resource/overviews/<map>.txt` (see assets/minimaps/minimaps.json). */
 interface Overview {
@@ -10,26 +12,47 @@ interface Overview {
   posY: number;
   /** World units per pixel of a picture 1024 pixels wide, whatever the texture's own size. */
   scale: number;
-  /** The shipped picture's size; only the ratio matters (lf_meadow is not square). */
+  /** The picture's size; only the ratio matters (lf_meadow is not square). */
   width: number;
   height: number;
 }
 
-const images = import.meta.glob<string>('../../assets/minimaps/*.png', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-const overviews = import.meta.glob<Record<string, Overview>>('../../assets/minimaps/minimaps.json', {
-  eager: true,
-  import: 'default',
-});
-const placement: Record<string, Overview> = Object.values(overviews)[0] ?? {};
+const placement = minimaps as unknown as Record<string, Overview | undefined>;
 
-function minimap(map: string): { url: string; overview: Overview } | null {
-  const url = images[`../../assets/minimaps/${map}.png`];
+/** Pictures already read, so stepping through games shows them at once. */
+const pictures = new Map<string, string>();
+
+/**
+ * Where a map's minimap goes, and its picture: copied from the player's game files (main/minimaps), so it is read from
+ * the main process. `url` is null while it is being read. No minimap at all gives null.
+ */
+function useMinimap(map: string): { url: string | null; overview: Overview } | null {
   const overview = placement[map];
-  return url && overview ? { url, overview } : null;
+  const [read, setRead] = useState<{ map: string; url: string | null } | null>(null);
+  useEffect(() => {
+    if (!overview || pictures.has(map)) return;
+    let alive = true;
+    const load = () =>
+      void revive
+        .getMinimap(map)
+        .catch(() => null)
+        .then((url) => {
+          if (url) pictures.set(map, url);
+          if (alive) setRead({ map, url });
+        });
+    load();
+    const stop = revive.onMinimap((copied) => {
+      if (copied === map) load();
+    });
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [map, overview]);
+
+  const url = pictures.get(map) ?? null;
+  const missing = read?.map === map && read.url === null;
+  return useMemo(() => (overview && (url || !missing) ? { url, overview } : null), [overview, url, missing]);
 }
 
 /** World units to fractions of the picture (0 to 1 across, 0 to 1 down). */
@@ -80,7 +103,7 @@ export function MatchMap({
   hot: number | null;
   onHot: (i: number | null) => void;
 }) {
-  const art = minimap(report.map);
+  const art = useMinimap(report.map);
   const place = useMemo(
     () => (art ? overviewPlace(art.overview) : fittedPlace(report, events)),
     [art, report, events],
@@ -152,7 +175,7 @@ export function MatchMap({
       role="img"
       aria-label="Top-down positions of the player's kills and deaths"
     >
-      {art && <img className="st-map__art" src={art.url} alt="" draggable={false} />}
+      {art?.url && <img className="st-map__art" src={art.url} alt="" draggable={false} />}
       <canvas ref={canvas} className="st-map__canvas" />
       {shown.map(({ e, i }) => {
         if (!e.victim) return null;

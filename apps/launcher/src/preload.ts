@@ -42,6 +42,8 @@ const api: ReviveApi = {
   getStats: () => ipcRenderer.invoke(IPC.getStats),
   onStatsChanged: (listener) => subscribe<null>(IPC.statsChanged, () => listener()),
   getMatch: (id, focus) => ipcRenderer.invoke(IPC.getMatch, id, focus),
+  getMinimap: (map) => ipcRenderer.invoke(IPC.getMinimap, map),
+  onMinimap: (listener) => subscribe<string>(IPC.minimap, listener),
   getUpdateStatus: () => ipcRenderer.invoke(IPC.getUpdateStatus),
   checkForUpdates: () => ipcRenderer.invoke(IPC.checkForUpdates),
   restartToUpdate: () => ipcRenderer.invoke(IPC.restartToUpdate),

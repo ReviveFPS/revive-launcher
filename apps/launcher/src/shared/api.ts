@@ -335,6 +335,10 @@ export interface ReviveApi {
   onStatsChanged(listener: () => void): () => void;
   /** One game's page (an id from `getStats`), about `focus` (a player in it) or the player whose game it is. */
   getMatch(id: string, focus?: string): Promise<MatchReport | null>;
+  /** A map's minimap picture as a data: URL, or null when it has not been copied from the game's files (yet). */
+  getMinimap(map: string): Promise<string | null>;
+  /** Called with a map whose picture has just been copied from the game's files. */
+  onMinimap(listener: (map: string) => void): () => void;
   getUpdateStatus(): Promise<UpdateStatus>;
   checkForUpdates(): Promise<UpdateStatus>;
   restartToUpdate(): Promise<void>;
@@ -368,6 +372,9 @@ export const IPC = {
   /** Main to window: a game ended or a new one started; read the games again. */
   statsChanged: 'stats:changed',
   getMatch: 'stats:match',
+  getMinimap: 'stats:minimap',
+  /** Main to window: this map's picture has been copied from the game's files. */
+  minimap: 'stats:minimap-copied',
   getUpdateStatus: 'updates:get-status',
   checkForUpdates: 'updates:check',
   restartToUpdate: 'updates:restart',
