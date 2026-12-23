@@ -8,7 +8,7 @@ import { WIN_CHANCE_MODEL, winChance } from './winchance';
 /**
  * Bump when a rule changes what a report or a summary holds: stored summaries from an older version are rebuilt.
  */
-export const STATS_VERSION = 8;
+export const STATS_VERSION = 9;
 
 /** Frags within this many seconds of the one before make a multi-kill (double, triple, ...). */
 export const MULTI_KILL_GAP_SEC = 4;
@@ -17,6 +17,15 @@ export const NET_PER_DEATH = 5;
 export const NET_PER_TITAN_LOST = 10;
 /** World units (inches) to meters. */
 const METERS = 0.0254;
+/** Kills whose distance says nothing about aim: melee, stomps, executions, grapple and the Sword Core lunge. */
+const CONTACT_KILL = /melee|execution|titan_step|shift_core|grapple/;
+
+/** How far the kill was, in meters; null when a position is missing or it was a contact kill. */
+export function killDistanceM(e: Pick<FocusEvent, 'weapon' | 'victim' | 'attacker'>): number | null {
+  if (!e.victim || !e.attacker || CONTACT_KILL.test(e.weapon)) return null;
+  return Math.hypot(e.victim.x - e.attacker.x, e.victim.y - e.attacker.y) * METERS;
+}
+
 /** The most fight positions a report carries for the map's footprint. */
 const MAX_FIGHTS = 420;
 
@@ -380,9 +389,10 @@ export function buildReport(whole: Match, focus?: string): MatchReport {
   endChain();
   lifeLengths.push(endSec - lifeStart);
 
-  const distances = frags
-    .filter((e) => e.victim && e.attacker)
-    .map((e) => Math.hypot(e.victim!.x - e.attacker!.x, e.victim!.y - e.attacker!.y) * METERS);
+  // Only the recording player's own kills: their client keeps a far-off player's last known place, so anyone else's
+  // kill distance is a guess.
+  const distances =
+    who === match.localName ? frags.map(killDistanceM).filter((d): d is number => d !== null) : [];
   // "First hit" is the recording player's view of their own fights; it says nothing about anyone else's.
   const fights = who === match.localName ? [...frags, ...deaths].filter((e) => e.firstHit !== '') : [];
 

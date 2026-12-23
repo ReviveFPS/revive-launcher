@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildReport,
+  killDistanceM,
   countedGames,
   readEAGame,
   summarize,
@@ -59,7 +60,16 @@ function game(): LogLine[] {
     }),
     kill(32, { attacker: 'Ace', victim: 'Di', local: 'attacker', goose: true }),
     kill(40, { attacker: 'Ace', victim: '', victim_type: 'grunt', local: 'attacker' }),
-    kill(50, { attacker: 'Cy', victim: 'Ace', local: 'victim', first_hit: 'them' }),
+    kill(50, {
+      attacker: 'Cy',
+      victim: 'Ace',
+      local: 'victim',
+      first_hit: 'them',
+      attacker_x: 0,
+      attacker_y: 0,
+      victim_x: 2000,
+      victim_y: 0,
+    }),
     // A titan with its pilot inside: the titan-kill credit, and the pilot's death.
     at(60, 'titan_kill', {
       attacker: 'Ace',
@@ -478,6 +488,9 @@ describe('match report', () => {
     expect(cy.headToHead.opponents).toEqual(['Ace', 'Bo']);
     // Who hit first is only known for the recording player's own fights.
     expect(cy.firstHit).toEqual({ mine: 0, known: 0 });
+    // Kill distance too: the recorder only has a last known place for players far from it.
+    expect(cy.longestKillM).toBe(0);
+    expect(report.longestKillM).toBeCloseTo(25.4);
     expect(buildReport(readEAGame(game())!, 'Nobody').focus).toBe('Ace');
   });
 });
@@ -541,5 +554,27 @@ describe('totals', () => {
     expect(t.trendStep).toBe(5);
     expect(t.trend.map((p) => p.games)).toEqual([2, 5, 5]);
     expect(t.trend.at(-1)?.pilotKills).toBe(9);
+  });
+});
+
+describe('kill distance', () => {
+  const at = (weapon: string, feet: number) => ({
+    weapon,
+    attacker: { x: 0, y: 0 },
+    victim: { x: feet * 12, y: 0 },
+  });
+
+  it('measures a gun kill in meters', () => {
+    expect(killDistanceM(at('mp_weapon_car', 100))).toBeCloseTo(30.48);
+  });
+
+  it('leaves out melee, stomps and the Sword Core, where a stale position shows worst', () => {
+    expect(killDistanceM(at('melee_titan_sword', 338))).toBeNull();
+    expect(killDistanceM(at('damagedef_titan_step', 3))).toBeNull();
+    expect(killDistanceM(at('mp_titancore_shift_core', 30))).toBeNull();
+  });
+
+  it('needs both positions', () => {
+    expect(killDistanceM({ weapon: 'mp_weapon_car', attacker: null, victim: { x: 0, y: 0 } })).toBeNull();
   });
 });

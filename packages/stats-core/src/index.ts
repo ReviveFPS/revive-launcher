@@ -15,6 +15,7 @@ export { isBackInLobby, isGameStart, readEAGame, type LogLine } from './ealog';
 export { isTitanWeapon, mapName, modeName, tracksTitanDamage, weaponName } from './names';
 export {
   buildReport,
+  killDistanceM,
   MULTI_KILL_GAP_SEC,
   NET_PER_DEATH,
   NET_PER_TITAN_LOST,
