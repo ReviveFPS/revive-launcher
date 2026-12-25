@@ -144,7 +144,7 @@ export function TotalsTab({
           </div>
           <div className="st-empty__body">
             {source === 'revive'
-              ? 'Revive totals come from the Revive servers and follow your account to any PC. They also carry what EA games cannot: accuracy per weapon, distance, hits and damage. They show up here once the Revive servers record stats.'
+              ? 'Revive totals come from the Revive servers and follow your account to any PC. They also carry what EA games cannot: accuracy for every player, distance, hits and damage. They show up here once the Revive servers record stats.'
               : 'EA totals are counted on this PC from the games it recorded. Play a full match on EA servers through this launcher and it shows up here.'}
           </div>
         </section>

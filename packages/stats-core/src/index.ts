@@ -1,4 +1,7 @@
 export type {
+  Accuracy,
+  RangeShots,
+  WeaponRanges,
   BoardRow,
   Kill,
   LeaverRow,
@@ -9,7 +12,9 @@ export type {
   RosterChange,
   RosterPlayer,
   ScorePoint,
+  TargetHits,
   TitanPoint,
+  WeaponAccuracy,
 } from './model';
 export { isBackInLobby, isGameStart, readEAGame, type LogLine } from './ealog';
 export { isTitanWeapon, mapName, modeName, tracksTitanDamage, weaponName } from './names';
@@ -21,6 +26,8 @@ export {
   NET_PER_TITAN_LOST,
   STATS_VERSION,
   titanSeconds,
+  type AccuracyReport,
+  type AccuracyRow,
   type FlowPoint,
   type FocusEvent,
   type Lane,
@@ -29,6 +36,7 @@ export {
   type NameCount,
   type ReportRow,
   type RosterEvent,
+  type ShotTotal,
   type TitanSeconds,
   type WeaponCount,
 } from './report';

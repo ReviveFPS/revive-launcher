@@ -174,6 +174,222 @@ function Board({
   );
 }
 
+/** `part` as a whole percent of `whole`, at most 100; '–' without a whole. */
+function percent(part: number, whole: number): string {
+  return whole > 0 ? `${Math.min(100, Math.round((100 * part) / whole))}%` : '–';
+}
+
+/** A count with its share of the weapon's shots, e.g. "12 · 30%"; blank when nothing. */
+function share(count: number, shots: number): string {
+  return count > 0 ? `${count} · ${percent(count, shots)}` : '·';
+}
+
+/**
+ * The recording player's accuracy per weapon: shots, how many hit, misses, and hits by kind of target with their
+ * headshots or crits. Only in their own report, for games since the stats mod counted shots.
+ */
+function Accuracy({ report }: { report: MatchReport }) {
+  const accuracy = report.accuracy;
+  if (!accuracy) return null;
+  const totals = [
+    { label: 'As a pilot', t: accuracy.asPilot },
+    { label: 'As a titan', t: accuracy.asTitan },
+  ].filter((x) => x.t.shots > 0 || x.t.shotsHit > 0);
+  return (
+    <section className="st-panel">
+      <h2 className="st-panel__title">Accuracy</h2>
+      <p className="st-note">
+        Your shots while the match was in play. A shot is one round of ammo: a burst is several, a shotgun
+        blast is one, and it hit if any pellet did. A splash weapon&apos;s shot hit if it damaged anything.
+        Each kind of target counts once per shot, so the shares can add up to more than the hit rate. Titans
+        include auto-titans.
+        {!accuracy.complete && ' You left before the end: the counts stop up to a second before you did.'}
+        {accuracy.hitsMissing &&
+          ' Hits from weapons that fire projectiles (launchers, the Kraber, most titan guns) are not counted yet, so those weapons show shots only and are left out of the totals.'}
+      </p>
+      {accuracy.rows.length === 0 ? (
+        <p className="st-note">No shots in this game.</p>
+      ) : (
+        <table className="st-table st-table--accuracy">
+          <thead>
+            <tr>
+              <th scope="col" className="st-table__name">
+                Weapon
+              </th>
+              <th scope="col">Shots</th>
+              <th scope="col">Hit</th>
+              <th scope="col" className="st-table__wide">
+                Missed
+              </th>
+              <th scope="col" className="st-table__wide">
+                Pilots
+              </th>
+              <th scope="col" className="st-table__wide">
+                Pilot headshots
+              </th>
+              <th scope="col" className="st-table__wide">
+                AI
+              </th>
+              <th scope="col" className="st-table__wide">
+                AI headshots
+              </th>
+              <th scope="col" className="st-table__wide">
+                Titans
+              </th>
+              <th scope="col" className="st-table__wide">
+                Critical hits
+              </th>
+              <th scope="col">Other</th>
+            </tr>
+          </thead>
+          <tbody>
+            {accuracy.rows.map((r) => {
+              const titanHits = r.titan.hits + r.autoTitan.hits;
+              const crits = r.titan.marks + r.autoTitan.marks;
+              if (r.hitsMissing)
+                return (
+                  <tr key={r.weapon}>
+                    <th scope="row" className="st-table__name" title={r.weapon}>
+                      <span className={r.titanWeapon ? 'st-side--titan' : undefined}>{r.name}</span>
+                    </th>
+                    <td>{thousands(r.shots)}</td>
+                    <td colSpan={9} className="st-table__missing">
+                      Hits not counted yet
+                    </td>
+                  </tr>
+                );
+              return (
+                <tr key={r.weapon}>
+                  <th scope="row" className="st-table__name" title={r.weapon}>
+                    <span className={r.titanWeapon ? 'st-side--titan' : undefined}>{r.name}</span>
+                  </th>
+                  <td>{thousands(r.shots)}</td>
+                  <td title={`${percent(r.shotsHit, r.shots)} of shots hit`}>{thousands(r.shotsHit)}</td>
+                  <td>{thousands(r.misses)}</td>
+                  <td>{share(r.pilot.hits, r.shots)}</td>
+                  <td>
+                    {r.pilot.marks > 0 ? `${r.pilot.marks} · ${percent(r.pilot.marks, r.pilot.hits)}` : '·'}
+                  </td>
+                  <td>{share(r.ai.hits, r.shots)}</td>
+                  <td>{r.ai.marks > 0 ? `${r.ai.marks} · ${percent(r.ai.marks, r.ai.hits)}` : '·'}</td>
+                  <td
+                    title={
+                      titanHits > 0
+                        ? `Piloted ${r.titan.hits} (${r.titan.marks} critical hits), auto-titans ${r.autoTitan.hits} (${r.autoTitan.marks} critical hits)`
+                        : undefined
+                    }
+                  >
+                    {share(titanHits, r.shots)}
+                  </td>
+                  <td>{crits > 0 ? `${crits} · ${percent(crits, titanHits)}` : '·'}</td>
+                  <td>{r.other || '·'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      <AccuracyByRange report={report} />
+      {totals.length > 0 && (
+        <p className="st-note">
+          {totals
+            .map(
+              ({ label, t }) =>
+                `${label}: ${thousands(t.shots)} shots, ${percent(t.shotsHit, t.shots)} hit, ${thousands(t.misses)} missed.`,
+            )
+            .join(' ')}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const RANGES = [
+  { key: 'short', label: 'Short (under 15 m)' },
+  { key: 'medium', label: 'Medium (15 to 40 m)' },
+  { key: 'long', label: 'Long (40 m+)' },
+] as const;
+
+/**
+ * Each weapon's accuracy at short, medium and long range, one number each (the counts on hover). Shots
+ * with no enemy near the crosshair are in no range.
+ */
+function AccuracyByRange({ report }: { report: MatchReport }) {
+  const accuracy = report.accuracy;
+  if (!accuracy?.byRange) return null;
+  const rows = accuracy.rows
+    .filter((r) => r.ranges && !r.hitsMissing)
+    .map((r) => {
+      const ranged = RANGES.map(({ key }) => r.ranges![key]);
+      return {
+        r,
+        shots: ranged.reduce((n, c) => n + c.shots, 0),
+        shotsHit: ranged.reduce((n, c) => n + c.shotsHit, 0),
+      };
+    })
+    .filter((x) => x.shots > 0);
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <h3 className="st-label st-label--section">Against pilots, by range</h3>
+      <p className="st-note">
+        Pilots on foot only. A shot counts when a pilot you can see is near your crosshair: within 20° of
+        their edge up close, 10° at medium range and 5° at long range. A hit&apos;s range is its own distance.
+        Overall is the three ranges together.
+      </p>
+      <table className="st-table st-table--ranges">
+        <thead>
+          <tr>
+            <th scope="col" className="st-table__name">
+              Weapon
+            </th>
+            <th scope="col" className="st-range--overall">
+              Overall
+            </th>
+            {RANGES.map((r) => (
+              <th scope="col" key={r.key} className={`st-range--${r.key}`}>
+                {r.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ r, shots, shotsHit }) => (
+            <tr key={r.weapon}>
+              <th scope="row" className="st-table__name" title={r.weapon}>
+                <span className={r.titanWeapon ? 'st-side--titan' : undefined}>{r.name}</span>
+              </th>
+              <td
+                className="st-range--overall"
+                title={`${thousands(shotsHit)} of ${thousands(shots)} shots hit`}
+              >
+                {percent(shotsHit, shots)}
+              </td>
+              {RANGES.map(({ key }) => {
+                const c = r.ranges![key];
+                const heads = c.heads > 0 ? `, ${c.heads} headshot${c.heads === 1 ? '' : 's'}` : '';
+                return (
+                  <td
+                    key={key}
+                    className={`st-range--${key}`}
+                    title={
+                      c.shots === 0
+                        ? undefined
+                        : `${thousands(c.shotsHit)} of ${thousands(c.shots)} shots hit${heads}`
+                    }
+                  >
+                    {c.shots === 0 ? '·' : percent(c.shotsHit, c.shots)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 /**
  * Titan time, like a time of possession: each team's titan-seconds either side of a bar split by their shares. Always
  * the recording player's view, as the scoreboard. Nothing when the record has no titan counts.
@@ -817,9 +1033,7 @@ export function MatchTab({
         <section className="st-pair">
           <div className="st-panel">
             <h2 className="st-panel__title">Kills by weapon</h2>
-            <p className="st-note">
-              Pilots, titans and AI together.{report.source === 'ea' && ' EA games have no accuracy.'}
-            </p>
+            <p className="st-note">Pilots, titans and AI together.</p>
             <div className="st-bars">
               {report.weapons.slice(0, 8).map((w) => (
                 <div key={w.id} className="st-bar">
@@ -885,6 +1099,8 @@ export function MatchTab({
             </div>
           </div>
         </section>
+
+        <Accuracy report={report} />
 
         <p className="st-note">
           Counts stop when the match is decided; the evac is shown but never counted.

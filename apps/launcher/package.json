@@ -1,7 +1,7 @@
 {
   "name": "@revive/launcher",
   "productName": "ReviveFPS",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "private": true,
   "description": "Revive launcher for Titanfall 2",
   "author": {

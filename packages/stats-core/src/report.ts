@@ -1,14 +1,14 @@
 // A match turned into what its page shows: the scoreboard with titans lost and net score, one player's kills and
 // deaths in order, their streaks and other callouts, head to head, and the score with the win chance. Every counting
 // rule lives here, so an EA game and a Revive game are counted the same way.
-import type { BoardRow, Kill, Match, MatchResult, MatchSource } from './model';
+import type { BoardRow, Kill, Match, MatchResult, MatchSource, WeaponAccuracy } from './model';
 import { isTitanWeapon, mapName, modeName, weaponName } from './names';
 import { WIN_CHANCE_MODEL, winChance } from './winchance';
 
 /**
  * Bump when a rule changes what a report or a summary holds: stored summaries from an older version are rebuilt.
  */
-export const STATS_VERSION = 9;
+export const STATS_VERSION = 13;
 
 /** Frags within this many seconds of the one before make a multi-kill (double, triple, ...). */
 export const MULTI_KILL_GAP_SEC = 4;
@@ -178,6 +178,98 @@ export interface MatchReport {
   headToHead: { opponents: string[]; rows: { name: string; cells: { kills: number; deaths: number }[] }[] };
   /** Where fights happened, everyone's: `[x, y]` pairs for the map's footprint. */
   fights: [number, number][];
+  /**
+   * The recording player's shots and hits per weapon (see `WeaponAccuracy`). Null for a game without them and when
+   * the report is about another player: the recorder only sees its own shots.
+   */
+  accuracy: AccuracyReport | null;
+}
+
+export interface AccuracyRow extends WeaponAccuracy {
+  name: string;
+  /** A titan's gun: its misses are as a titan. */
+  titanWeapon: boolean;
+  /** Shots that hit nothing. */
+  misses: number;
+  /** Its hits were not counted (a projectile weapon in accuracy schema 1 or 2): its hits, misses and percentages mean nothing. */
+  hitsMissing: boolean;
+}
+
+/**
+ * Weapons whose shots fly as projectiles. Accuracy schema 1 counted none of their hits (in testing,
+ * Tone's 40mm 89 shots and 0 hits in a game of 12 kills with it): the client's damage event seems to come without the
+ * weapon for them. From the game's weapon files: every main weapon with a `bolt_hitsize`, and the launchers.
+ */
+const PROJECTILE_WEAPONS = new Set([
+  'mp_weapon_arc_launcher',
+  'mp_weapon_doubletake',
+  'mp_weapon_epg',
+  'mp_weapon_lstar',
+  'mp_weapon_mastiff',
+  'mp_weapon_shotgun_doublebarrel',
+  'mp_weapon_shotgun_pistol',
+  'mp_weapon_sniper',
+  'mp_weapon_wingman_n',
+  'mp_weapon_mgl',
+  'mp_weapon_pulse_lmg',
+  'mp_weapon_rocket_launcher',
+  'mp_weapon_smr',
+  'mp_weapon_softball',
+  'mp_titanweapon_leadwall',
+  'mp_titanweapon_meteor',
+  'mp_titanweapon_particle_accelerator',
+  'mp_titanweapon_predator_cannon',
+  'mp_titanweapon_sniper',
+  'mp_titanweapon_sticky_40mm',
+  'mp_titanweapon_xo16',
+  'mp_titanweapon_rocketeer_rocketstream',
+]);
+
+export interface ShotTotal {
+  shots: number;
+  shotsHit: number;
+  misses: number;
+}
+
+export interface AccuracyReport {
+  /** False when the summary was written after the player left, from counts up to a second old. */
+  complete: boolean;
+  /** Most shots first. */
+  rows: AccuracyRow[];
+  /** All pilot weapons, and all titan weapons, leaving out the rows with hits missing. */
+  asPilot: ShotTotal;
+  asTitan: ShotTotal;
+  /** Some rows have hits missing. */
+  hitsMissing: boolean;
+  /** Some rows have ranges counting pilots only (accuracy schema 6 on; 4 and 5 mixed in AI and titans, so they are not shown). */
+  byRange: boolean;
+}
+
+function accuracyReport(match: Match): AccuracyReport | null {
+  if (!match.accuracy) return null;
+  const rows = match.accuracy.weapons.map((w): AccuracyRow => ({
+    ...w,
+    name: weaponName(w.weapon),
+    titanWeapon: isTitanWeapon(w.weapon),
+    misses: Math.max(0, w.shots - w.shotsHit),
+    hitsMissing: match.accuracy!.schema < 3 && PROJECTILE_WEAPONS.has(w.weapon),
+  }));
+  const total = (titan: boolean): ShotTotal => {
+    const of = rows.filter((r) => r.titanWeapon === titan && !r.hitsMissing);
+    return {
+      shots: of.reduce((n, r) => n + r.shots, 0),
+      shotsHit: of.reduce((n, r) => n + r.shotsHit, 0),
+      misses: of.reduce((n, r) => n + r.misses, 0),
+    };
+  };
+  return {
+    complete: match.accuracy.complete,
+    rows,
+    asPilot: total(false),
+    asTitan: total(true),
+    hitsMissing: rows.some((r) => r.hitsMissing),
+    byRange: match.accuracy!.schema >= 6 && rows.some((r) => r.ranges !== null && !r.hitsMissing),
+  };
 }
 
 /** Titan-seconds of the recording player's team (`us`) and of the other side. */
@@ -475,5 +567,6 @@ export function buildReport(whole: Match, focus?: string): MatchReport {
     winChanceModel: chances ? WIN_CHANCE_MODEL : null,
     headToHead,
     fights: points.filter((_, i) => i % step === 0),
+    accuracy: who === match.localName ? accuracyReport(match) : null,
   };
 }

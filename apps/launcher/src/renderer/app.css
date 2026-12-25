@@ -1650,6 +1650,11 @@ code {
   color: var(--st-them);
 }
 
+/* A titan's gun in the Accuracy table */
+.st-side--titan {
+  color: var(--st-titan);
+}
+
 .st-source--ea {
   --st-source: var(--st-ea);
 }
@@ -1718,6 +1723,10 @@ code {
   color: var(--rv-faint);
 }
 
+.st-label--section {
+  margin: 18px 0 4px;
+}
+
 /* Older and Newer, with the games around this one between them. */
 .st-nav {
   display: flex;
@@ -1729,6 +1738,10 @@ code {
 .st-nav__step {
   --st-glow: rgba(175, 233, 220, 0.55);
   flex: none;
+  /* Bottom level with the game tiles' bottom: the strip's -30 px margin + 44 px padding + 32 px tile = 46 px down,
+     less this 44 px height. */
+  align-self: flex-start;
+  margin-top: 2px;
   min-width: 132px;
   min-height: 44px;
   padding: 0 22px;
@@ -2339,6 +2352,42 @@ code {
 
 .st-table--plain .st-table__name {
   width: 46%;
+}
+
+/* Accuracy: ten number columns share what the weapon name leaves. */
+.st-table--accuracy .st-table__name {
+  width: 18%;
+}
+
+.st-table--ranges .st-table__name {
+  width: 24%;
+}
+
+/* Against pilots, by range: each column its own colour, near to far running warm to cool; Overall plain and bold */
+.st-table--ranges .st-range--overall {
+  color: var(--rv-text);
+  font-weight: 700;
+}
+
+.st-table--ranges .st-range--short {
+  color: #f48fb1;
+}
+
+.st-table--ranges .st-range--medium {
+  color: #ffd54f;
+}
+
+.st-table--ranges .st-range--long {
+  color: #4dd0e1;
+}
+
+.st-table--accuracy thead .st-table__wide {
+  width: auto;
+}
+
+.st-table .st-table__missing {
+  text-align: left;
+  color: var(--rv-faint);
 }
 
 .st-table tbody tr:last-child th,

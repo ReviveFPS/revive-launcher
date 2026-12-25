@@ -2,6 +2,7 @@
 // line, a game starting at its `game_start` line. The log has no match id. Times are the match's own clock where the
 // lines carry it (`clock`, stats schema 3); older logs count from the line that says play started.
 import type {
+  Accuracy,
   BoardRow,
   Kill,
   LeaverRow,
@@ -10,7 +11,11 @@ import type {
   Roster,
   RosterChange,
   ScorePoint,
+  TargetHits,
   TitanPoint,
+  WeaponAccuracy,
+  RangeShots,
+  WeaponRanges,
 } from './model';
 import { tracksTitanDamage } from './names';
 
@@ -136,6 +141,49 @@ function boardFromKills(start: LogLine, lines: LogLine[], localName: string): Bo
 }
 
 const inPlay = (state: string) => state === 'Playing' || state === 'SuddenDeath';
+
+function rangesOf(raw: unknown): WeaponRanges | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as LogLine;
+  const one = (x: unknown): RangeShots => {
+    const v = x && typeof x === 'object' ? (x as LogLine) : {};
+    return { shots: num(v.shots), shotsHit: num(v.shots_hit), heads: num(v.head) };
+  };
+  return { short: one(r.short), medium: one(r.medium), long: one(r.long), none: one(r.none) };
+}
+
+function targetHits(raw: unknown, mark: 'head' | 'crit'): TargetHits {
+  const r = raw && typeof raw === 'object' ? (raw as LogLine) : {};
+  return { hits: num(r.hits), marks: num(r[mark]) };
+}
+
+/**
+ * The recording player's accuracy, from the game's `accuracy` line: the stats mod writes one per game, after
+ * `game_end`, or when the game was left, before the next `lobby` or `game_start` line. Most shots first.
+ */
+function accuracyOf(lines: LogLine[]): Accuracy | null {
+  const line = lines.find((l) => l.event === 'accuracy');
+  if (!line || !line.weapons || typeof line.weapons !== 'object') return null;
+  const weapons: WeaponAccuracy[] = Object.entries(line.weapons as Record<string, unknown>).map(
+    ([weapon, raw]) => {
+      const w = raw && typeof raw === 'object' ? (raw as LogLine) : {};
+      const other = w.other && typeof w.other === 'object' ? num((w.other as LogLine).hits) : 0;
+      return {
+        weapon,
+        shots: num(w.shots),
+        shotsHit: num(w.shots_hit),
+        pilot: targetHits(w.pilot, 'head'),
+        titan: targetHits(w.titan, 'crit'),
+        autoTitan: targetHits(w.auto_titan, 'crit'),
+        ai: targetHits(w.ai, 'head'),
+        other,
+        ranges: rangesOf(w.ranges),
+      };
+    },
+  );
+  weapons.sort((a, b) => b.shots - a.shots || b.shotsHit - a.shotsHit);
+  return { complete: line.complete === true, schema: num(line.schema) || 1, weapons };
+}
 
 /**
  * Titans on the map, from the `score` lines (the stats mod counts each team's titans every 5 seconds and writes a line
@@ -448,5 +496,6 @@ export function readEAGame(all: LogLine[]): Match | null {
     score,
     titans: titanTimeline(lines, t0, tEnd, rel, startSec),
     roster,
+    accuracy: accuracyOf(lines),
   };
 }

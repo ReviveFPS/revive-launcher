@@ -405,6 +405,122 @@ describe('EA log reader', () => {
       expect(totals([summarize(report)])).toMatchObject({ titanDamage: 50, titanDamageGames: 1 });
     }
   });
+
+  describe('accuracy', () => {
+    const summary = (complete: boolean, schema = 3) =>
+      at(111, 'accuracy', {
+        schema,
+        complete,
+        weapons: {
+          mp_weapon_shotgun: {
+            shots: 40,
+            shots_hit: 22,
+            ranges: {
+              short: { shots: 30, shots_hit: 20, head: 3 },
+              none: { shots: 10, shots_hit: 2, head: 0 },
+            },
+            pilot: { hits: 12, head: 3 },
+            ai: { hits: 10, head: 0 },
+          },
+          mp_weapon_car: {
+            shots: 300,
+            shots_hit: 120,
+            pilot: { hits: 70, head: 9 },
+            ai: { hits: 45, head: 20 },
+            titan: { hits: 4, crit: 1 },
+            other: { hits: 1 },
+          },
+          // Pierce and splash can land more hits than shots: misses never go below 0.
+          mp_titanweapon_sniper: {
+            shots: 6,
+            shots_hit: 7,
+            titan: { hits: 5, crit: 2 },
+            auto_titan: { hits: 2, crit: 0 },
+          },
+        },
+      });
+
+    it('reads the summary line, most shots first, with misses as a pilot and as a titan', () => {
+      const lines = game();
+      lines.splice(lines.findIndex((l) => l.event === 'game_end') + 1, 0, summary(true, 6));
+      const match = readEAGame(lines)!;
+      expect(match.accuracy?.complete).toBe(true);
+      expect(match.accuracy?.weapons.map((w) => w.weapon)).toEqual([
+        'mp_weapon_car',
+        'mp_weapon_shotgun',
+        'mp_titanweapon_sniper',
+      ]);
+      expect(match.accuracy?.weapons[1]).toEqual({
+        weapon: 'mp_weapon_shotgun',
+        shots: 40,
+        shotsHit: 22,
+        pilot: { hits: 12, marks: 3 },
+        titan: { hits: 0, marks: 0 },
+        autoTitan: { hits: 0, marks: 0 },
+        ai: { hits: 10, marks: 0 },
+        other: 0,
+        ranges: {
+          short: { shots: 30, shotsHit: 20, heads: 3 },
+          medium: { shots: 0, shotsHit: 0, heads: 0 },
+          long: { shots: 0, shotsHit: 0, heads: 0 },
+          none: { shots: 10, shotsHit: 2, heads: 0 },
+        },
+      });
+      expect(match.accuracy?.weapons[0]?.ranges).toBeNull();
+
+      const report = buildReport(match);
+      expect(report.accuracy?.rows.map((r) => [r.name, r.titanWeapon, r.misses])).toEqual([
+        ['CAR', false, 180],
+        ['EVA-8 Auto', false, 18],
+        ['Plasma Railgun', true, 0],
+      ]);
+      expect(report.accuracy?.rows[0]?.other).toBe(1);
+      expect(report.accuracy?.asPilot).toEqual({ shots: 340, shotsHit: 142, misses: 198 });
+      expect(report.accuracy?.asTitan).toEqual({ shots: 6, shotsHit: 7, misses: 0 });
+      expect(report.accuracy?.hitsMissing).toBe(false);
+      expect(report.accuracy?.byRange).toBe(true);
+
+      // Schema 4 and 5 ranges mixed in AI and titans: not shown
+      const older = game();
+      older.splice(older.findIndex((l) => l.event === 'game_end') + 1, 0, summary(true, 5));
+      expect(buildReport(readEAGame(older)!).accuracy?.byRange).toBe(false);
+    });
+
+    it('flags projectile weapons in schema 1, which counted none of their hits, and leaves them out of the totals', () => {
+      const lines = game();
+      lines.splice(lines.findIndex((l) => l.event === 'game_end') + 1, 0, summary(true, 1));
+      const report = buildReport(readEAGame(lines)!);
+      expect(report.accuracy?.rows.map((r) => [r.name, r.hitsMissing])).toEqual([
+        ['CAR', false],
+        ['EVA-8 Auto', false],
+        ['Plasma Railgun', true],
+      ]);
+      expect(report.accuracy?.hitsMissing).toBe(true);
+      expect(report.accuracy?.asPilot).toEqual({ shots: 340, shotsHit: 142, misses: 198 });
+      expect(report.accuracy?.asTitan).toEqual({ shots: 0, shotsHit: 0, misses: 0 });
+    });
+
+    it('finds the summary of a game the player left, written on getting back to the lobby', () => {
+      const left = game().filter((l) => Date.parse(String(l.ts)) <= Date.UTC(2026, 11, 1, 20, 1, 10));
+      const match = readEAGame([
+        ...left,
+        summary(false),
+        at(115, 'lobby'),
+        at(120, 'accuracy', { weapons: {} }),
+      ])!;
+      expect(match.result).toBe('incomplete');
+      expect(match.accuracy?.complete).toBe(false);
+      expect(match.accuracy?.weapons).toHaveLength(3);
+    });
+
+    it("is the recording player's own: none for older logs, nor in a report about another player", () => {
+      expect(readEAGame(game())?.accuracy).toBeNull();
+      expect(buildReport(readEAGame(game())!).accuracy).toBeNull();
+      const lines = [...game(), summary(true)];
+      expect(buildReport(readEAGame(lines)!, 'Cy').accuracy).toBeNull();
+      expect(buildReport(readEAGame(lines)!, 'Ace').accuracy).not.toBeNull();
+    });
+  });
 });
 
 describe('match report', () => {
