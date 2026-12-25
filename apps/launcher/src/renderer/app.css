@@ -2359,26 +2359,127 @@ code {
   width: 18%;
 }
 
-.st-table--ranges .st-table__name {
-  width: 24%;
+/* Against pilots, by range: a card per weapon, overall big, a segmented meter per range like a weapon stat bar.
+   Saturation fades from near to far. */
+.st-meters {
+  display: grid;
+  /* auto-fit, not auto-fill: no empty columns on a wide window, the cards always fill the row */
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
 }
 
-/* Against pilots, by range: each column its own colour, near to far running warm to cool; Overall plain and bold */
-.st-table--ranges .st-range--overall {
-  color: var(--rv-text);
+.st-meters__card {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 60%);
+}
+
+.st-meters__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.st-meters__weapon {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.st-meters__overall {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--rv-font-display);
+  font-size: 28px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--rv-text);
 }
 
-.st-table--ranges .st-range--short {
-  color: #f48fb1;
+.st-meters__overall small,
+.st-meters__label small {
+  font-family: var(--rv-font-display);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rv-faint);
 }
 
-.st-table--ranges .st-range--medium {
-  color: #ffd54f;
+.st-meters__overall small {
+  margin-top: 4px;
 }
 
-.st-table--ranges .st-range--long {
-  color: #4dd0e1;
+.st-meters__row {
+  display: grid;
+  grid-template-columns: 78px 1fr 92px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.st-meters__label {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--rv-font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--st-range);
+}
+
+/* Ten segments, the fill cut at the exact share; slanted like an FPS menu bar */
+.st-meters__bar {
+  height: 10px;
+  transform: skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    var(--st-range) 0 var(--fill),
+    rgba(255, 255, 255, 0.09) var(--fill) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(10% - 3px),
+    transparent calc(10% - 3px) 10%
+  );
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+
+.st-meters__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--st-range);
+}
+
+/* The row's shots, after the percentage */
+.st-meters__value small {
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--rv-muted);
+}
+
+/* One hue, the launcher accent: saturation fades with distance, full up close to muted far away */
+.st-range--short {
+  --st-range: hsl(31deg 100% 58%);
+}
+
+.st-range--medium {
+  --st-range: hsl(31deg 62% 58%);
+}
+
+.st-range--long {
+  --st-range: hsl(31deg 28% 58%);
 }
 
 .st-table--accuracy thead .st-table__wide {

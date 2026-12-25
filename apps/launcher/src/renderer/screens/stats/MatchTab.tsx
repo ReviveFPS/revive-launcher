@@ -1,6 +1,6 @@
 import type { LeaverReportRow, MatchReport, MatchSummary, ReportRow } from '@revive/stats-core';
 import { mapName } from '@revive/stats-core';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { revive } from '../../revive';
 import { MatchFlow } from './MatchFlow';
 import { MatchMap } from './MatchMap';
@@ -305,9 +305,9 @@ function Accuracy({ report }: { report: MatchReport }) {
 }
 
 const RANGES = [
-  { key: 'short', label: 'Short (under 15 m)' },
-  { key: 'medium', label: 'Medium (15 to 40 m)' },
-  { key: 'long', label: 'Long (40 m+)' },
+  { key: 'short', label: 'Short', span: 'Under 15 m' },
+  { key: 'medium', label: 'Medium', span: '15 to 40 m' },
+  { key: 'long', label: 'Long', span: '40 m+' },
 ] as const;
 
 /**
@@ -337,55 +337,56 @@ function AccuracyByRange({ report }: { report: MatchReport }) {
         their edge up close, 10° at medium range and 5° at long range. A hit&apos;s range is its own distance.
         Overall is the three ranges together.
       </p>
-      <table className="st-table st-table--ranges">
-        <thead>
-          <tr>
-            <th scope="col" className="st-table__name">
-              Weapon
-            </th>
-            <th scope="col" className="st-range--overall">
-              Overall
-            </th>
-            {RANGES.map((r) => (
-              <th scope="col" key={r.key} className={`st-range--${r.key}`}>
-                {r.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ r, shots, shotsHit }) => (
-            <tr key={r.weapon}>
-              <th scope="row" className="st-table__name" title={r.weapon}>
-                <span className={r.titanWeapon ? 'st-side--titan' : undefined}>{r.name}</span>
-              </th>
-              <td
-                className="st-range--overall"
+      <div className="st-meters">
+        {rows.map(({ r, shots, shotsHit }) => (
+          <div className="st-meters__card" key={r.weapon}>
+            <div className="st-meters__head">
+              <span className={`st-meters__weapon${r.titanWeapon ? ' st-side--titan' : ''}`} title={r.weapon}>
+                {r.name}
+              </span>
+              <span
+                className="st-meters__overall"
                 title={`${thousands(shotsHit)} of ${thousands(shots)} shots hit`}
               >
                 {percent(shotsHit, shots)}
-              </td>
-              {RANGES.map(({ key }) => {
-                const c = r.ranges![key];
-                const heads = c.heads > 0 ? `, ${c.heads} headshot${c.heads === 1 ? '' : 's'}` : '';
-                return (
-                  <td
-                    key={key}
-                    className={`st-range--${key}`}
-                    title={
-                      c.shots === 0
-                        ? undefined
-                        : `${thousands(c.shotsHit)} of ${thousands(c.shots)} shots hit${heads}`
-                    }
-                  >
-                    {c.shots === 0 ? '·' : percent(c.shotsHit, c.shots)}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                <small>Overall</small>
+              </span>
+            </div>
+            {RANGES.map(({ key, label, span }) => {
+              const c = r.ranges![key];
+              const heads = c.heads > 0 ? `, ${c.heads} headshot${c.heads === 1 ? '' : 's'}` : '';
+              const fill = c.shots === 0 ? 0 : (100 * c.shotsHit) / c.shots;
+              return (
+                <div
+                  className={`st-meters__row st-range--${key}`}
+                  key={key}
+                  title={
+                    c.shots === 0
+                      ? `No shots at ${span}`
+                      : `${thousands(c.shotsHit)} of ${thousands(c.shots)} shots hit${heads}`
+                  }
+                >
+                  <span className="st-meters__label">
+                    {label}
+                    <small>{span}</small>
+                  </span>
+                  <span className="st-meters__bar" style={{ '--fill': `${fill}%` } as CSSProperties} />
+                  <span className="st-meters__value">
+                    {c.shots === 0 ? (
+                      '·'
+                    ) : (
+                      <>
+                        {percent(c.shotsHit, c.shots)}
+                        <small> / {thousands(c.shots)}</small>
+                      </>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </>
   );
 }
